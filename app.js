@@ -81,11 +81,11 @@
     const p = price()[school];
     const yearName = school === "vs" ? "자아·비전·멘토" : "주식·부동산";
     const cards = [
-      { nm: "1회권", who: "그 회차 주제만 한 번", unit: p.single, tot: `1회 · ${man(p.single)} · 부가세 포함 ${won(withVat(p.single))}` },
-      { nm: "과정권", who: `한 과정 ${p.per}회`, unit: p.course, tot: `${p.per}회 · 총 ${man(p.course * p.per)} · 부가세 포함 ${won(withVat(p.course * p.per))}` },
-      { nm: "연간권", who: `${yearName} ${p.yearSessions}회`, unit: p.year, tot: `${p.yearSessions}회 · 총 ${man(p.year * p.yearSessions)} · 부가세 포함 ${won(withVat(p.year * p.yearSessions))}`, best: true },
+      { nm: "1회권", who: "그 회차 주제만 한 번", unit: p.single },
+      { nm: "과정권", who: `한 과정 ${p.per}회`, unit: p.course },
+      { nm: "연간권", who: `${yearName} ${p.yearSessions}회`, unit: p.year, best: true },
     ];
-    $("#priceCards").innerHTML = cards.map((c) => `<div class="pc ${c.best ? "best" : ""}">${c.best ? '<span class="tag">회당 가장 낮음</span>' : ""}<div class="nm">${c.nm}</div><div class="who">${esc(c.who)}</div><div class="big">회당 ${man(c.unit)}<small class="vat">부가세 별도</small></div><div class="tot">${esc(c.tot)} · 일시불</div></div>`).join("");
+    $("#priceCards").innerHTML = cards.map((c) => `<div class="pc ${c.best ? "best" : ""}">${c.best ? '<span class="tag">회당 가장 낮음</span>' : ""}<div class="nm">${c.nm}</div><div class="who">${esc(c.who)}</div><div class="big">회당 ${man(c.unit)}<small class="vat">부가세 별도</small></div></div>`).join("");
   }
   function renderBiz() {
     const b = (CAT && CAT.biz) || {};
@@ -126,7 +126,7 @@
   async function loadConsentedReviews() {
     const j = await api({ action: "reviews" });
     if (!j.ok || !j.reviews || !j.reviews.length) return;
-    $("#voiceList").insertAdjacentHTML("afterbegin", j.reviews.map((r) => `<blockquote class="card">${r.photo ? `<img src="${esc(r.photo)}" alt="" style="border-radius:12px;margin-bottom:10px" loading="lazy">` : ""}<p>${esc(r.body)}</p><cite>${esc(r.who)}${r.cohort ? ` · ${esc(r.cohort)}` : ""}${r.course ? ` · ${esc(r.course)}` : ""}</cite></blockquote>`).join(""));
+    $("#voiceList").insertAdjacentHTML("afterbegin", j.reviews.map((r) => `<blockquote class="card ig ${/주식|부동산|경제/.test(r.course || "") ? "es" : "vs"}"><header><span class="av">${r.photo ? `<img src="${esc(r.photo)}" alt="" loading="lazy">` : '<span class="ph" aria-hidden="true"></span>'}</span><div><b>${esc(r.who)}</b><small>${[r.cohort, r.course].filter(Boolean).map(esc).join(" · ")}</small></div></header><p>${esc(r.body)}</p></blockquote>`).join(""));
   }
 
   // ── 시트 열고 닫기 ──
