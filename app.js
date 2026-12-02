@@ -102,9 +102,19 @@
   function renderCourses() {
     $("#courseList").innerHTML = M.ORDER.map((k) => {
       const C = M.COURSES[k];
+      const D = (M.DETAIL || {})[k] || {}; const flow = (M.FLOW || {})[C.school] || [];
+      const phases = (D.phases || []).map((ph, pi) => `<div class="fl-ph"><div class="fl-h"><span>STEP ${pi + 1}</span><b>${esc(ph[0])}</b><em>${ph[1]}~${ph[2]}회</em></div><ol>${C.topics.slice(ph[1] - 1, ph[2]).map((t, i) => `<li><i>${ph[1] + i}</i><div><b>${esc(t[0])}</b><small>${esc(t[1])}</small></div></li>`).join("")}</ol></div>`).join('<div class="fl-ar" aria-hidden="true"></div>');
       return `<div class="cr ${C.school}"><button class="cr-h" aria-expanded="false"><span class="d">${C.day}</span><span><b>${esc(C.name)} · ${C.n}회</b><small>${esc(C.q)}</small></span><i>⌄</i></button>
-        <div class="cr-b"><p>${esc(C.desc)}</p><ol class="tp">${C.topics.map((t, i) => `<li><span>${i + 1}</span><div>${esc(t[0])}<em>${esc(t[1])}</em></div></li>`).join("")}</ol>
-        <div class="tasks">${C.tasks.map((t) => `<span>📱 ${esc(t)}</span>`).join("")}</div></div></div>`;
+        <div class="cr-b">
+          <div class="cd-hero"><small>${esc(C.en)} · 매주 ${C.day}요일 20:00~23:00 · ${C.n}회</small><b>${esc(C.q)}</b><p>${esc(D.hook || C.desc)}</p></div>
+          ${D.feats ? `<h4>이런 특징이 있어요</h4><div class="cd-feat">${D.feats.map((f) => `<div><span>${f[0]}</span><b>${esc(f[1])}</b><p>${esc(f[2])}</p></div>`).join("")}</div>` : ""}
+          <h4>수업 순서도</h4><div class="fl">${phases || `<ol class="tp">${C.topics.map((t, i) => `<li><span>${i + 1}</span><div>${esc(t[0])}<em>${esc(t[1])}</em></div></li>`).join("")}</ol>`}</div>
+          ${flow.length ? `<div class="fl-one"><small>한 회차 3시간은 이렇게</small><div>${flow.map((x) => `<span>${esc(x)}</span>`).join('<i aria-hidden="true">→</i>')}</div></div>` : ""}
+          ${D.learn ? `<h4>구체적으로 배우는 것</h4><ul class="cd-learn">${D.learn.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+          ${D.after ? `<h4>수업을 마치면 이렇게 달라집니다</h4><div class="cd-after">${D.after.map((a) => `<div><span class="bf">${esc(a[0])}</span><i aria-hidden="true">→</i><span class="af">${esc(a[1])}</span></div>`).join("")}</div>` : ""}
+          <h4>함께하는 웹앱 과제</h4><div class="tasks">${C.tasks.map((t) => `<span>📱 ${esc(t)}</span>`).join("")}</div>
+          <div class="cd-cta"><button class="btn" data-open-apply data-course="${k}">${esc(C.name)} 신청하기 →</button></div>
+        </div></div>`;
     }).join("");
     $("#courseList").addEventListener("click", (e) => {
       const h = e.target.closest(".cr-h"); if (!h) return;
@@ -135,7 +145,7 @@
   function closeSheet(el) { el.hidden = true; if ($$(".sheet:not([hidden]),.viewer:not([hidden])").length === 0) document.body.style.overflow = ""; if (lastFocus) lastFocus.focus({ preventScroll: true }); }
   document.addEventListener("click", (e) => {
     const c = e.target.closest("[data-close]"); if (c) { const el = c.closest(".sheet,.viewer"); if (el) { closeSheet(el); if (c.tagName !== "A") e.preventDefault(); } }
-    const o = e.target.closest("[data-open-apply]"); if (o) { e.preventDefault(); openApply(); }
+    const o = e.target.closest("[data-open-apply]"); if (o) { e.preventDefault(); const oc = o.dataset.course ? openCohorts(o.dataset.course)[0] : null; openApply(oc ? { cohort: oc.id } : undefined); }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$(".sheet:not([hidden]),.viewer:not([hidden])").forEach(closeSheet); });
   $$(".sheet,.viewer").forEach((s) => s.addEventListener("click", (e) => { if (e.target === s) closeSheet(s); }));
@@ -366,8 +376,25 @@
     out.innerHTML = `<dl class="kv"><dt>이름</dt><dd>${esc(a.name)}</dd><dt>신청</dt><dd>${esc(names)} ${a.plan === "single" ? `1회권 (${md(a.single_date)})` : a.plan === "course" ? "과정권" : "연간권"}</dd><dt>금액</dt><dd>${won(a.amount)} (수업료 ${won(a.supply_amount || a.amount)} + 부가세 ${won(a.vat_amount || 0)})</dd><dt>결제</dt><dd>${PAY[a.pay_status] || a.pay_status}${a.pay_method === "card" ? " · 카드" : " · 계좌이체"}</dd><dt>증명서</dt><dd>${CERT[a.cert_status] || a.cert_status}</dd>${a.rebate_amount ? `<dt>추천서 환급</dt><dd>${won(a.rebate_amount)}</dd>` : ""}</dl>${a.pay_status === "pending" && j.bank ? `<div class="bank"><p class="small">입금 계좌</p><b>${esc(j.bank)}</b></div>` : ""}`;
   });
 
+  // ── ·406 주말 오프라인 모임: 크로스인 모임(events) 중 모집 중인 것을 읽어 '바로 신청하기'로 연결 ──
+  const CROSSIN = "https://crossin.vercel.app";
+  const KIND = (t) => (/북크북크|독서/.test(t) ? ["📚", "독서모임"] : /캠프|캐프/.test(t) ? ["🏕️", "캠프"] : /웨비나|특강/.test(t) ? ["💻", "웨비나"] : ["☕", "커피챗"]);
+  async function loadMeetups() {
+    const box = $("#meetList"); if (!box) return;
+    const fallback = `<div class="mt-empty">지금 모집 중인 모임을 불러오지 못했어요. <a href="${CROSSIN}/events" target="_blank" rel="noopener">크로스인에서 일정 보기 →</a></div>`;
+    try {
+      const base = M.FN.replace(/\/functions\/v1\/.*$/, "");
+      const r = await fetch(`${base}/rest/v1/events?select=id,title,event_date,location_detail,max_capacity,image_url,status&status=eq.open&event_date=gte.${encodeURIComponent(new Date().toISOString())}&order=event_date.asc&limit=6`, { headers: { apikey: M.KEY, Authorization: `Bearer ${M.KEY}` } });
+      if (!r.ok) throw new Error(String(r.status));
+      const list = await r.json();
+      if (!list.length) { box.innerHTML = `<div class="mt-empty">지금 모집 중인 모임이 없어요. 다음 모임이 열리면 이곳에 보입니다. <a href="${CROSSIN}/events" target="_blank" rel="noopener">크로스인 일정 보기 →</a></div>`; return; }
+      const fmt = (iso) => { const d = new Date(iso); const k = new Date(d.getTime() + 9 * 3600e3); const h = k.getUTCHours(), mi = k.getUTCMinutes(); return `${k.getUTCMonth() + 1}/${k.getUTCDate()}(${DOW[k.getUTCDay()]}) ${h < 12 ? "오전" : "오후"} ${h % 12 || 12}시${mi ? ` ${mi}분` : ""}`; };
+      box.innerHTML = list.map((ev) => { const [ic, kd] = KIND(ev.title || ""); return `<a class="card mv" href="${CROSSIN}/events/${encodeURIComponent(ev.id)}" target="_blank" rel="noopener">${ev.image_url ? `<img src="${esc(ev.image_url)}" alt="" loading="lazy">` : `<span class="mv-ic">${ic}</span>`}<div><small>${ic} ${kd} · ${esc(fmt(ev.event_date))}</small><b>${esc(ev.title)}</b><p>📍 ${esc(ev.location_detail || "장소 공지 예정")}${ev.max_capacity ? ` · 정원 ${ev.max_capacity}명` : ""}</p><span class="btn btn-sm">바로 신청하기 →</span></div></a>`; }).join("");
+    } catch { box.innerHTML = fallback; }
+  }
+
   // ── 시작 ──
-  renderCourses(); renderReviews("vs"); renderPrice("vs");
+  renderCourses(); renderReviews("vs"); renderPrice("vs"); loadMeetups();
   (async () => {
     const j = await api({ action: "catalog" });
     if (j.ok) CAT = j;
