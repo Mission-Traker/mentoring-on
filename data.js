@@ -1,0 +1,93 @@
+// 멘토링연구소 온라인 요일반 — 과정 소개 데이터(바뀔 일이 적은 글). 기수·날짜·가격은 서버(mu-online catalog)에서 읽는다.
+window.MON = {
+  FN: "https://cxxoikktagpyuklwxpsr.supabase.co/functions/v1/mu-online",
+  KEY: "sb_publishable_JPTs0CY1_hO3ZOptyku0HA_4xWKDew7",
+  APP: "https://mentoring-university-2.vercel.app",
+  VS_SITE: "https://vision-school-web.vercel.app/",
+  ES_SITE: "https://economy-school-web.vercel.app/",
+  COURSES: {
+    self: {
+      school: "vs", day: "월", name: "자아발견", en: "Self-Discovery", n: 8,
+      q: "나는 누구인가?",
+      desc: "하나님이 나를 어떻게 설계하셨는지 정직하게 마주합니다. 기억·관찰·좋아함과 싫어함을 지나 나의 강점과 결핍을 언어로 정리합니다.",
+      topics: [
+        ["왜 나를 알아야 하는가", "자아상의 3가지 유형 · 12powers"],
+        ["기억 속의 나", "352 독서법 · 탑메모리"],
+        ["관찰과 성찰", "메타인지 · 인지의 3단계"],
+        ["좋아함과 싫어함", "자아성숙의 4단계"],
+        ["끝에서 보는 나", "인생에서 가장 중요한 3가지"],
+        ["행복의 조건", "변증법과 행복론 · 낫투두"],
+        ["결핍은 동기다", "헤드폰 이론 · 매슬로우"],
+        ["자아발견 정리", "SWOT의 S-O 전략"],
+      ],
+      tasks: ["독후감&에세이", "탑메모리 6등분", "칭찬 포스트잇", "주변 14명에게 장점 묻기", "내 생애 마지막 2주", "나의 SWOT 분석", "롤모델 인물 연구"],
+    },
+    vision: {
+      school: "vs", day: "화", name: "비전발견", en: "Vision-Setting", n: 8,
+      q: "어디로 가야 하는가?",
+      desc: "나를 다루는 습관과 시간을 세우고, 키워드를 비전선언문으로, 비전선언문을 연도별 계획으로 내립니다.",
+      topics: [
+        ["전환변곡점", "활이론"],
+        ["아침과 밤의 설계", "아침루틴 ABCM"],
+        ["시간의 주인", "시간 우선순위 8가지"],
+        ["쉼과 충전", "컬링이론 · 번아웃 조건"],
+        ["키워드로 찾는 비전", "북마인드맵"],
+        ["비전선언문", "강점의 우위-보조 · 모래시계"],
+        ["계획으로 내리기", "마인드맵 HOW"],
+        ["세상에 선언하기", "니즈 4질문 · ERRC"],
+      ],
+      tasks: ["수면-기상 루틴", "시간관리자 되기", "나의 스윗스팟", "비전독서 리스트", "비전선언문 12단계", "연도별 버킷리스트", "비전 명함"],
+    },
+    mentor: {
+      school: "vs", day: "수", name: "멘토발견", en: "Mentor-Connection", n: 8,
+      q: "누구와 함께 가야 하는가?",
+      desc: "비전에 필요한 사람을 지도로 그리고, 실제 현장의 크리스천 멘토와 선배를 만나 묻고, 수료강연과 섬김으로 잇습니다.",
+      topics: [
+        ["비전을 보이게", "질문의 4형식"],
+        ["누가 필요한가", "포터의 5가지 힘 · GNM 분석"],
+        ["멘토의 기준", "필요와 역량의 범위이론"],
+        ["선배에게 묻다", "지식의 변환과정"],
+        ["문을 두드리다", "강점 매트릭스"],
+        ["길을 다시 그리다", "배터리 이론"],
+        ["내 이야기로 말하기", "수료강연 주제 찾기"],
+        ["섬김으로 잇기", "수료강연 · 기부처 결연"],
+      ],
+      tasks: ["나의 4P", "비전 마인드맵 WHO", "비전멘토 지도", "멘토 인터뷰 기록", "수료강연 준비", "섬김 계획서"],
+    },
+    stock: {
+      school: "es", day: "목", name: "경제1 · 주식", en: "Stock", n: 12,
+      q: "돈을 다스리는 청지기",
+      desc: "성경적 재정 원칙에서 시작해 재정 진단, 기업 분석, ETF와 분산투자, 모의투자와 매매일지까지 — 나만의 투자 원칙을 세웁니다.",
+      topics: [
+        ["크리스천과 돈", "청지기 의식"], ["경제 문맹 탈출", "금리·환율·인플레이션"], ["나의 재정 진단", "자산·부채·현금흐름"],
+        ["저축과 투자의 차이", "복리 · 소비통제"], ["주식시장의 구조", "거래소·상장·매매"], ["기업 분석 ①", "재무제표"],
+        ["기업 분석 ②", "산업 분석 · 매크로"], ["ETF와 분산투자", "리스크 관리"], ["실전 투자", "모의투자 · 포트폴리오"],
+        ["매매일지와 규칙", "나만의 규칙"], ["자산 배분과 자동화", "리밸런싱 · 적립식"], ["나만의 투자 원칙", "수료 발표"],
+      ],
+      tasks: ["청지기의 원칙", "나의 재무상태표", "기업카드 모으기", "주식 건강검진표", "경제 마인드맵", "모의투자", "주식매매일지"],
+    },
+    realty: {
+      school: "es", day: "금", name: "경제2 · 부동산", en: "Real Estate", n: 12,
+      q: "맡겨진 자원을 다스리는 법",
+      desc: "소비와 현금흐름을 다진 뒤 부동산 기초지표, 랜선·현장 임장, 계약·대출·세금, 임대사업과 소액 지분매입까지 실전으로 배웁니다.",
+      topics: [
+        ["청지기의 자산관", "나눔과 투자의 균형"], ["소비와 현금흐름", "6개의 봉투 · 비상금"], ["부동산 시장의 기초", "사이클 · 핵심 용어"],
+        ["입지와 시세", "실거래가·호가"], ["랜선 임장", "정책·인구 신호"], ["현장 임장", "케이스 스터디"],
+        ["계약과 대출", "레버리지"], ["세금과 절세", "취득·보유·양도세"], ["임대사업 실전", "수익률 · 공실 관리"],
+        ["소액 지분매입", "단골 가게 매입"], ["세계 경제와 부동산", "금리·정책·해외 흐름"], ["장기 자산 배분", "나의 원칙 · 수료"],
+      ],
+      tasks: ["소비유형 진단", "6개의 봉투", "부동산 6가지 기초지표", "랜선 임장다니기", "임장 체크리스트", "레버리지 점검표", "단골 가게 매입하기"],
+    },
+  },
+  ORDER: ["self", "vision", "mentor", "stock", "realty"],
+  REVIEWS: {
+    vs: [
+      { who: "52기 · 김민수 멘티", title: "김민수 멘티의 자기 객관화", quote: "나에 대해 아는 것을 회피 않기 — 나를 넘어뜨리는 트리거를 직시하고, 나만의 작동법을 찾아가는 시간의 기록.", cover: "https://vision-school-web.vercel.app/images/review_kimminsoo_cover.png", pages: [1, 2, 3, 4, 5, 6, 7].map((i) => `https://vision-school-web.vercel.app/images/review_kimminsoo_0${i}.png`) },
+      { who: "52기 · 김예찬 멘티", title: "김예찬 멘티의 별 거 아닌 것", quote: "별 거 아닌 것들을 별 것으로 만드는 것 — 매일의 작은 행동이 쌓여 인격이 되는, 공존의 가치를 배운 수업의 기록.", cover: "https://vision-school-web.vercel.app/images/review_kimyechan_cover.png", pages: [1, 2, 3, 4, 5, 6, 7].map((i) => `https://vision-school-web.vercel.app/images/review_kimyechan_0${i}.png`) },
+    ],
+    es: [
+      { who: "9기 · 이소정 멘티", title: "이소정 멘티의 3년 여정", quote: "경제 문맹에서 투자자로 — 청지기 정신으로 자산을 바라보게 된 변화의 기록.", cover: "https://economy-school-web.vercel.app/images/review_lee_sojung_main.png", pages: ["https://economy-school-web.vercel.app/images/review_lee_sojung_main.png", ...[2, 3, 4, 5, 6, 7, 8, 9].map((i) => `https://economy-school-web.vercel.app/images/sojung_0${i}.png`), "https://economy-school-web.vercel.app/images/sojung_10.png", "https://economy-school-web.vercel.app/images/sojung_11.png"] },
+      { who: "9기 · 이해민 멘티", title: "이해민 멘티의 실전 기록", quote: "주식·부동산을 직접 해보며 배운 것들 — 숫자 너머 신앙의 태도를 배운 시간.", cover: "https://economy-school-web.vercel.app/images/review_lee_haemin_main.png", pages: ["https://economy-school-web.vercel.app/images/review_lee_haemin_main.png", ...[2, 3, 4, 5, 6].map((i) => `https://economy-school-web.vercel.app/images/haemin_0${i}.png`)] },
+    ],
+  },
+};

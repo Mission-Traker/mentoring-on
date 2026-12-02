@@ -1,0 +1,61 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>후기 활용 동의서 · 멘토링연구소</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"><link rel="stylesheet" href="doc.css"></head>
+<body><div class="w"><a class="back" href="/">← 온라인 요일반으로</a><div class="card">
+<h1>후기 활용 동의서</h1>
+<p class="meta">남겨 주신 후기는 아래에서 동의하신 항목만, 동의하신 곳에만 씁니다. 언제든 철회할 수 있어요.</p>
+<form id="cf" novalidate>
+  <label>이름<input type="text" name="name" maxlength="20" autocomplete="name"></label>
+  <label>연락처 <span class="meta">(철회할 때 본인 확인용 · 공개하지 않음)</span><input type="tel" name="phone" maxlength="20" inputmode="tel" autocomplete="tel"></label>
+  <label>들은 과정<select name="course"><option value="">선택</option><option>자아발견</option><option>비전발견</option><option>멘토발견</option><option>경제1 · 주식</option><option>경제2 · 부동산</option><option>비전스쿨 정규과정</option><option>경제스쿨 정규과정</option></select></label>
+  <label>기수 <span class="meta">(예: 자아54기, 52기)</span><input type="text" name="cohort" maxlength="20"></label>
+  <label>후기<textarea name="body" maxlength="2000" placeholder="수업을 통해 달라진 점, 기억에 남는 순간을 자유롭게 적어 주세요. (20자 이상)"></textarea></label>
+  <label>사진 <span class="meta">(선택 · JPG·PNG · 10MB 이하)</span><input type="file" id="photo" accept="image/jpeg,image/png"></label>
+  <p id="photoMsg" class="meta"></p>
+  <h2>동의 항목 (항목마다 따로)</h2>
+  <label class="chk"><input type="checkbox" name="agree_content"><span>① 후기 <b>내용</b>을 소개 자료에 쓰는 것에 동의합니다.</span></label>
+  <label class="chk"><input type="checkbox" name="agree_realname"><span>② <b>실명</b> 공개에 동의합니다. (동의하지 않으면 '김OO' 또는 아래 표시 이름으로)</span></label>
+  <label>표시 이름 <span class="meta">(실명 대신 쓸 이름 · 선택)</span><input type="text" name="display_name" maxlength="20"></label>
+  <label class="chk"><input type="checkbox" name="agree_photo"><span>③ 올린 <b>사진</b> 공개에 동의합니다.</span></label>
+  <h2>쓰는 곳</h2>
+  <label class="chk"><input type="checkbox" name="pl" value="site"><span>소개 사이트</span></label>
+  <label class="chk"><input type="checkbox" name="pl" value="sns"><span>인스타그램 등 SNS</span></label>
+  <label class="chk"><input type="checkbox" name="pl" value="cardnews"><span>카드뉴스·홍보 자료</span></label>
+  <p class="msg" id="msg"></p>
+  <button class="btn" type="submit">동의서 제출하기</button>
+</form>
+<div id="done" hidden></div>
+<h2>동의 철회</h2>
+<form id="rv"><label>제출할 때 받은 코드<input type="text" name="code" maxlength="12"></label><label>연락처 뒷 4자리<input type="text" name="phone4" maxlength="4" inputmode="numeric"></label><button class="btn" type="submit" style="background:#fff;color:#0B1E3F;box-shadow:inset 0 0 0 1.5px #0B1E3F">철회하기</button><p class="msg" id="rvMsg"></p></form>
+</div></div>
+<script src="data.js"></script>
+<script>
+(function(){
+  const M = window.MON; const f = document.getElementById('cf'); let photoPath = '';
+  const api = async (b) => { try { const r = await fetch(M.FN, { method: 'POST', headers: { 'content-type': 'application/json', apikey: M.KEY, Authorization: 'Bearer ' + M.KEY }, body: JSON.stringify(b) }); return await r.json(); } catch { return { ok: false, reason: '네트워크 오류예요.' }; } };
+  const q = new URLSearchParams(location.search); if (q.get('name')) f.name.value = q.get('name'); if (q.get('cohort')) f.cohort.value = q.get('cohort');
+  document.getElementById('photo').addEventListener('change', async (e) => {
+    const file = e.target.files[0]; const m = document.getElementById('photoMsg'); photoPath = '';
+    if (!file) return; if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 10485760) { m.textContent = '⚠️ JPG·PNG, 10MB 이하만 올릴 수 있어요.'; return; }
+    m.textContent = '올리는 중…';
+    const u = await api({ action: 'upload_url', kind: 'photo', mime: file.type, size: file.size });
+    if (!u.ok) { m.textContent = '⚠️ ' + (u.reason || '올리지 못했어요.'); return; }
+    const r = await fetch(u.signedUrl, { method: 'PUT', headers: { 'content-type': file.type, apikey: M.KEY }, body: file }).catch(() => null);
+    if (r && r.ok) { photoPath = u.path; m.textContent = '✅ 사진을 올렸어요.'; } else m.textContent = '⚠️ 올리지 못했어요. 다시 시도해 주세요.';
+  });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); const msg = document.getElementById('msg'); msg.textContent = '';
+    if (!/^[가-힣a-zA-Z\s]{2,20}$/.test(f.name.value.trim())) { msg.textContent = '⚠️ 이름은 한글·영문 2자 이상으로 적어 주세요.'; return; }
+    if (f.body.value.trim().length < 20) { msg.textContent = '⚠️ 후기를 20자 이상 적어 주세요.'; return; }
+    if (!f.agree_content.checked) { msg.textContent = '⚠️ 후기 내용 활용(①)에 동의해야 제출할 수 있어요.'; return; }
+    const places = [...f.querySelectorAll('[name=pl]:checked')].map((x) => x.value);
+    if (!places.length) { msg.textContent = '⚠️ 쓰는 곳을 한 곳 이상 골라 주세요.'; return; }
+    const j = await api({ action: 'consent_submit', name: f.name.value.trim(), phone: f.phone.value.trim(), course: f.course.value, cohort: f.cohort.value.trim(), body: f.body.value, photo_path: photoPath, agree_content: f.agree_content.checked, agree_realname: f.agree_realname.checked, agree_photo: f.agree_photo.checked, display_name: f.display_name.value.trim(), places });
+    if (!j.ok) { msg.textContent = '⚠️ ' + (j.reason || '제출하지 못했어요.'); return; }
+    f.hidden = true; const d = document.getElementById('done'); d.hidden = false;
+    d.innerHTML = '<p class="ok">감사합니다! 동의서를 받았어요 🙏</p><p>철회 코드: <b style="font-size:22px;letter-spacing:.06em">' + j.code + '</b></p><p class="meta">이 코드와 연락처 뒷 4자리로 언제든 철회할 수 있어요. 소개 사이트에는 멘토님이 확인한 뒤 올라갑니다.</p>';
+  });
+  document.getElementById('rv').addEventListener('submit', async (e) => {
+    e.preventDefault(); const t = e.target; const j = await api({ action: 'consent_revoke', code: t.code.value.trim(), phone4: t.phone4.value.trim() });
+    document.getElementById('rvMsg').innerHTML = j.ok ? '<span class="ok">철회했어요. 더 이상 쓰지 않습니다.</span>' : '⚠️ ' + (j.reason || '');
+  });
+})();
+</script></body></html>

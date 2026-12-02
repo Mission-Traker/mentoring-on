@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>멘토링연구소 · 2027 온라인 요일반 — 크리스천 진로·경제 수업</title>
+<meta name="description" content="자아·비전·멘토·주식·부동산, 평일 저녁 Zoom으로 듣는 크리스천 진로·경제 수업. 1/11 개강.">
+<meta property="og:title" content="멘토링연구소 · 2027 온라인 요일반">
+<meta property="og:description" content="크리스천답게 진로와 경제를 배우는 국내 유일의 수업 — 평일 저녁 20:00 Zoom">
+<meta property="og:image" content="https://vision-school-web.vercel.app/images/mentor_portrait.jpg">
+<meta name="theme-color" content="#0B1E3F">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top"><span class="dot"></span>멘토링연구소 <b>온라인 요일반</b></a>
+    <a class="btn btn-sm" href="#apply" data-open-apply>신청하기</a>
+  </div>
+</header>
+
+<main>
+<!-- 1. 첫 화면 -->
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker"><span class="live"></span> 2027 온라인 요일반 모집</p>
+    <h1>크리스천답게<br>진로와 경제를 배우는<br>국내 유일의 수업</h1>
+    <p class="lead">자아 · 비전 · 멘토 · 주식 · 부동산. 평일 저녁 한 요일에 한 과정, Zoom으로 함께합니다. 어느 과정부터 시작해도 됩니다.</p>
+    <div class="hero-cta">
+      <a class="btn btn-lg" href="#apply" data-open-apply>수업 신청하기 →</a>
+      <a class="btn btn-ghost btn-lg" href="https://mentoring-university-2.vercel.app" target="_blank" rel="noopener">웹앱 둘러보기</a>
+    </div>
+    <ul class="chips">
+      <li>🕗 평일 20:00~23:00</li><li>💻 Zoom 온라인</li><li>👥 5명 이상 모이면 개강</li><li>📱 매 수업 웹앱 과제</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 2. 입학 안내 (D-day) -->
+<section class="sec" id="intake">
+  <div class="wrap">
+    <p class="eyebrow">NEXT INTAKE</p>
+    <h2>다음 입학</h2>
+    <p class="sub">다섯 반이 같은 주에 함께 시작합니다. 날짜가 지나면 다음 기수로 바뀝니다.</p>
+    <div class="intake" id="intakeList"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <p class="note">※ 수업 일정은 사정에 따라 변경될 수 있습니다. 설·추석 주간은 쉬고, 하루짜리 공휴일은 그대로 수업합니다.</p>
+  </div>
+</section>
+
+<!-- 3. 한 주 시간표 -->
+<section class="sec sec-tint" id="week">
+  <div class="wrap">
+    <p class="eyebrow">WEEKLY</p>
+    <h2>한 주에 한 요일, 한 과정</h2>
+    <p class="sub">기존 기수 수업이 없는 주에 격주로 열립니다. 모두 저녁 8시부터 11시까지(3시간)입니다.</p>
+    <div class="week" id="weekTable"></div>
+  </div>
+</section>
+
+<!-- 4. 수업 소개 -->
+<section class="sec" id="about">
+  <div class="wrap">
+    <p class="eyebrow">ABOUT</p>
+    <h2>"뭘 할까"보다 "왜 살까"를 먼저</h2>
+    <div class="two">
+      <div class="card about vs">
+        <h3>비전스쿨 · 자아 → 비전 → 멘토</h3>
+        <p>성경적 세계관 위에서 하나님이 주신 고유한 설계를 발견합니다. 토론과 하브루타로 즉각적인 피드백을 주고받으며, 나를 알고(자아) 방향을 세우고(비전) 함께 갈 사람을 만납니다(멘토).</p>
+      </div>
+      <div class="card about es">
+        <h3>경제스쿨 · 주식 · 부동산</h3>
+        <p>단순한 재테크 강의가 아닙니다. 성경적 청지기 정신을 바탕으로 주식과 부동산의 기초부터 실전까지 배우며, 경제 문맹에서 벗어나 맡겨진 자원을 다스리는 사람으로 세워집니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 실제 후기 이미지 -->
+<section class="sec sec-tint" id="reviews">
+  <div class="wrap">
+    <p class="eyebrow">REAL REVIEWS</p>
+    <h2>선배 멘티들의 실제 후기</h2>
+    <div class="tabs" data-tabs="rv"><button class="on" data-t="vs">비전스쿨</button><button data-t="es">경제스쿨</button></div>
+    <div class="rv-grid" id="rvGrid"></div>
+  </div>
+</section>
+
+<!-- 6. 차별점 -->
+<section class="sec" id="why">
+  <div class="wrap">
+    <p class="eyebrow">WHY</p>
+    <h2>멘토링연구소 수업이 다른 이유</h2>
+    <div class="tabs" data-tabs="why"><button class="on" data-t="vs">비전스쿨</button><button data-t="es">경제스쿨</button></div>
+    <div class="why" data-pane="why" data-k="vs">
+      <div class="card f"><b>✝ 성경적 세계관</b><p>'내가 하고 싶은 것'이 아니라 하나님이 나에게 주신 고유한 설계를 발견합니다.</p></div>
+      <div class="card f"><b>🧭 3단계 커리큘럼</b><p>자아 → 비전 → 멘토, 한 과정 8회씩. 한 과정만 들어도 되고 이어 들으면 1년에 마칩니다.</p></div>
+      <div class="card f"><b>🤝 실전 멘토링 네트워크</b><p>비전 로드맵에 맞는 실제 현장의 크리스천 멘토와 연결되고, 수료강연으로 나만의 비전을 발표합니다.</p></div>
+      <div class="card f"><b>658 · 16년 동안 658명</b><p>소수의 멘티와 깊게 걸어온 16년. AI 시대에 꼭 필요한 역량을 신앙 안에서 갖춥니다.</p></div>
+    </div>
+    <div class="why" data-pane="why" data-k="es" hidden>
+      <div class="card f"><b>✝ 성경적 청지기 정신</b><p>돈은 목적이 아니라 맡기신 자원입니다. '부자가 되는 법'이 아닌 충성된 청지기의 관리법을 배웁니다.</p></div>
+      <div class="card f"><b>📈 실전 중심</b><p>기업 분석, 모의투자, 랜선·현장 임장, 포트폴리오까지 — 수업이 끝나면 바로 실행합니다.</p></div>
+      <div class="card f"><b>🏠 멘토의 실제 경험</b><p>전국 20여 개 부동산을 직접 매입·운영하는 멘토가 실제 사례와 실패담을 솔직하게 나눕니다.</p></div>
+      <div class="card f"><b>📱 웹앱으로 이어지는 2주</b><p>수업 사이 2주 동안 웹앱 과제로 배운 것을 내 것으로 만듭니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. 5과정 커리큘럼 -->
+<section class="sec sec-tint" id="curriculum">
+  <div class="wrap">
+    <p class="eyebrow">CURRICULUM</p>
+    <h2>다섯 과정, 회차별 주제</h2>
+    <p class="sub">카드를 누르면 회차별 주제와 웹앱 과제가 펼쳐집니다. 매 수업마다 멘토링대학교 웹앱 과제가 함께 나갑니다.</p>
+    <div class="courses" id="courseList"></div>
+  </div>
+</section>
+
+<!-- 8. 이어 듣기 로드맵 -->
+<section class="sec" id="roadmap">
+  <div class="wrap">
+    <p class="eyebrow">ROADMAP</p>
+    <h2>이어 들으면 1년에 비전스쿨 완주</h2>
+    <div class="road">
+      <div class="step"><span>월</span><b>자아발견</b><em>8회</em></div><i>→</i>
+      <div class="step"><span>화</span><b>비전발견</b><em>8회</em></div><i>→</i>
+      <div class="step"><span>수</span><b>멘토발견</b><em>8회</em></div>
+    </div>
+    <p class="sub">자아를 마치면 다음 기수에 화요일 비전으로, 비전을 마치면 수요일 멘토로 넘어갑니다. 같은 주에 새 자아 기수가 시작하므로 언제든 합류할 수 있습니다. 순서 제한은 없습니다.</p>
+    <div class="road es">
+      <div class="step"><span>목</span><b>주식</b><em>12회</em></div><i>+</i>
+      <div class="step"><span>금</span><b>부동산</b><em>12회</em></div>
+    </div>
+    <p class="sub">주식과 부동산은 따로 들어도, 함께 들어도 됩니다. 주말에는 북크북크 · 커피챗 · 멘토링 캐프로 오프라인에서도 만납니다.</p>
+  </div>
+</section>
+
+<!-- 9. 추천 대상 -->
+<section class="sec sec-tint" id="foryou">
+  <div class="wrap">
+    <p class="eyebrow">FOR YOU</p>
+    <h2>이런 분께 추천합니다</h2>
+    <div class="tabs" data-tabs="fy"><button class="on" data-t="vs">비전스쿨</button><button data-t="es">경제스쿨</button></div>
+    <ul class="fy" data-pane="fy" data-k="vs">
+      <li>🙋 "나는 뭘 해야 할까?"에 대한 답을 찾고 싶은 크리스천 청년</li>
+      <li>🎯 진로를 찾으려 이것저것 해봤지만 여전히 모호한 분</li>
+      <li>✝️ 성경적 세계관 위에서 삶의 방향을 세우고 싶은 분</li>
+      <li>💪 같은 비전을 가진 동역자들과 함께 성장하고 싶은 분</li>
+    </ul>
+    <ul class="fy" data-pane="fy" data-k="es" hidden>
+      <li>💰 "돈을 어떻게 관리해야 할지 모르겠다"는 크리스천 청년</li>
+      <li>📊 주식·부동산에 관심은 있지만 어디서 시작할지 막막한 분</li>
+      <li>✝️ 성경적 관점에서 재정을 관리하고 싶은 분</li>
+      <li>🏠 실제 투자 경험이 있는 멘토에게 직접 배우고 싶은 분</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 10. 수강생 후기 글 -->
+<section class="sec" id="voices">
+  <div class="wrap">
+    <p class="eyebrow">TESTIMONIALS</p>
+    <h2>수강생의 한마디</h2>
+    <div class="voices" id="voiceList">
+      <blockquote class="card"><p>비전스쿨을 통해 처음으로 '나'라는 사람을 제대로 마주했습니다. 진로에 대한 불안이 감사로 바뀌었어요.</p><cite>비전스쿨 수강생 · 20대 대학생</cite></blockquote>
+      <blockquote class="card"><p>'뭘 할까'가 아니라 '왜 살까'를 먼저 다뤄주는 수업. 모든 크리스천 청년에게 추천합니다.</p><cite>비전스쿨 수강생 · 30대</cite></blockquote>
+      <blockquote class="card"><p>경제스쿨 수강 후 처음으로 주식 계좌를 열고 ETF에 투자를 시작했습니다. 막연한 두려움이 사라졌어요.</p><cite>경제스쿨 수강생 · 20대 사회초년생</cite></blockquote>
+      <blockquote class="card"><p>크리스천으로서 돈을 다루는 데 늘 죄책감이 있었는데, '충성된 청지기'의 관점을 갖게 되었습니다.</p><cite>경제스쿨 수강생 · 20대 대학원생</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- 11. 수업료 -->
+<section class="sec sec-navy" id="tuition">
+  <div class="wrap">
+    <p class="eyebrow">TUITION</p>
+    <h2>수업료</h2>
+    <div class="tabs tabs-dark" data-tabs="tu"><button class="on" data-t="vs">비전스쿨 (자아·비전·멘토)</button><button data-t="es">경제스쿨 (주식·부동산)</button></div>
+    <div class="price" id="priceCards"></div>
+    <ul class="price-notes">
+      <li>위 금액은 <b>교회출석증명서</b>를 낸 크리스천 가격입니다. 증명서를 내지 못하면 50% 할인에서 빠져 두 배가 됩니다.</li>
+      <li>결제는 일시불만 받습니다(카드 · 계좌이체). 총액은 신청 화면에서 확인합니다.</li>
+      <li>할인은 <b>한 가지만</b> 고를 수 있습니다 — 재수강·수료생 20% 할인, 또는 선배 멘티 추천서(첫 달 수업료의 10% 환급).</li>
+      <li>연간권: 비전스쿨은 자아·비전·멘토 세 과정, 경제스쿨은 주식·부동산 두 과정을 묶습니다.</li>
+    </ul>
+    <div class="refund" id="refund">
+      <h3>환불 규정</h3>
+      <p>수업 시작 전에는 전액 환불합니다. 수업 시작 후에는 <b>들은 회차를 1회권 가격으로 계산해 빼고</b> 남은 금액을 돌려드립니다.</p>
+      <p class="ex">예) 과정권 80만 원을 결제하고 3회를 들었다면 80만 원 − (12만 원 × 3회) = 44만 원 환불</p>
+      <p>개강이 취소되면 전액 환불합니다. 회차 교안은 수업 시간에 화면 공유로만 보여 드리며 파일은 따로 드리지 않습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12. 선배 멘티 추천서 -->
+<section class="sec" id="referral">
+  <div class="wrap">
+    <p class="eyebrow">REFERRAL</p>
+    <h2>선배 멘티 추천서</h2>
+    <div class="card ref">
+      <p>멘토링연구소의 선배 멘티가 추천하는 이유와 관계를 보증하는 <b>추천서</b>를 써 주면, 추천 코드가 나옵니다. 그 코드로 신청한 온라인반 멘티에게는 <b>첫 달 수업료의 10%</b>를 첫 달 수업을 마친 뒤 돌려드립니다.</p>
+      <ol>
+        <li>선배 멘티: 멘토링대학교 웹앱 → '✉️ 추천서 쓰기'</li>
+        <li>추천받은 분: 신청서의 '추천 코드' 칸에 코드 입력</li>
+        <li>첫 달 수업 후: 첫 두 회차 금액의 10% 환급</li>
+      </ol>
+      <p class="small">다른 할인(재수강·수료생 20%)과 함께 받을 수 없습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13. 멘토 소개 -->
+<section class="sec sec-tint" id="mentor">
+  <div class="wrap mentor">
+    <img src="https://vision-school-web.vercel.app/images/mentor_portrait.jpg" alt="윤멘토" loading="lazy">
+    <div>
+      <p class="eyebrow">YOUR MENTOR</p>
+      <h2>윤멘토</h2>
+      <p class="role">멘토링연구소 소장 · 출판사 '아웃오브박스' 운영</p>
+      <ul class="facts"><li>관련 저서 11권</li><li>연 평균 전국 200회 기업·대학 강의</li><li>16년간 658명의 크리스천 청년과 동행</li><li>전국 20여 개 부동산 직접 매입·운영</li></ul>
+      <p class="small">대표 저서 『잃고 싶지 않아, 낭만』 · 『핑계보다 방법을 찾는 사람』 · 『그래서 제가 뭘 하면 되나요?』 · 『그래서 제가 어떻게 쉬면 되나요?』 · 『12 Powers』</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14. 오프라인 중급 과정 -->
+<section class="sec" id="offline">
+  <div class="wrap">
+    <p class="eyebrow">OFFLINE · 중급 과정</p>
+    <h2>오프라인 중급 과정</h2>
+    <p class="sub">2년 · 3년 동안 한 기수가 함께 걷는 기존 정규과정입니다. 지금 기수는 그대로 이어집니다.</p>
+    <div class="two">
+      <a class="card off vs" href="https://vision-school-web.vercel.app/" target="_blank" rel="noopener"><b>비전스쿨 정규과정</b><span>자아 → 비전 → 멘토 · 약 2년</span><em>자세히 보기 →</em></a>
+      <a class="card off es" href="https://economy-school-web.vercel.app/" target="_blank" rel="noopener"><b>경제스쿨 정규과정</b><span>4개 파트 · 19개 레슨 · 약 3년</span><em>자세히 보기 →</em></a>
+    </div>
+  </div>
+</section>
+
+<!-- 15. 신청 절차 + 신청 -->
+<section class="sec sec-tint" id="apply">
+  <div class="wrap">
+    <p class="eyebrow">HOW TO APPLY</p>
+    <h2>신청 절차</h2>
+    <ol class="steps">
+      <li><b>과정 · 기수 고르기</b><span>1회권 · 과정권 · 연간권</span></li>
+      <li><b>신청서 작성</b><span>교회출석증명서 · 할인 한 가지</span></li>
+      <li><b>결제</b><span>카드 또는 계좌이체(실명)</span></li>
+      <li><b>개강 안내</b><span>웹앱 계정 연결 · Zoom 링크</span></li>
+    </ol>
+    <div class="apply-cta">
+      <button class="btn btn-lg" data-open-apply>지금 신청하기 →</button>
+      <button class="btn btn-ghost btn-lg" id="openLookup">내 신청 조회</button>
+    </div>
+    <p class="note">모든 수업은 10분 전 입장해 주세요. ※ 수업 일정은 사정에 따라 변경될 수 있습니다.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="wrap">
+    <p class="foot-brand">멘토링연구소 · 크리스천 진로·경제 수업</p>
+    <div class="biz" id="biz"></div>
+    <p class="links"><a href="terms.html">이용약관</a> · <a href="privacy.html"><b>개인정보처리방침</b></a> · <a href="#refund">환불 규정</a> · <a href="consent.html">후기 활용 동의서</a></p>
+    <p class="copy">© 2026 Mentoring Lab. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- 신청서 (전체 화면 시트) -->
+<div class="sheet" id="applySheet" hidden>
+  <div class="sheet-in">
+    <div class="sheet-top"><b>온라인 요일반 신청</b><button class="x" data-close aria-label="닫기">✕</button></div>
+    <form id="applyForm" novalidate>
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <fieldset class="q" data-q="school">
+        <legend>1. 과정</legend>
+        <div class="seg"><label><input type="radio" name="school" value="vs" checked><span>비전스쿨<small>자아·비전·멘토</small></span></label><label><input type="radio" name="school" value="es"><span>경제스쿨<small>주식·부동산</small></span></label></div>
+      </fieldset>
+      <fieldset class="q" data-q="plan">
+        <legend>2. 결제 방식</legend>
+        <div class="seg seg3" id="planSeg"></div>
+      </fieldset>
+      <fieldset class="q" data-q="cohort">
+        <legend>3. 수업 기수</legend>
+        <div id="cohortPick"></div>
+      </fieldset>
+      <fieldset class="q" data-q="cert">
+        <legend>4. 가격 기준</legend>
+        <div class="seg"><label><input type="radio" name="christian" value="1" checked><span>크리스천<small>교회출석증명서 제출</small></span></label><label><input type="radio" name="christian" value="0"><span>일반<small>50% 할인 제외</small></span></label></div>
+        <div id="certBox" class="upl">
+          <label class="file"><input type="file" id="certFile" accept="application/pdf,image/jpeg,image/png"><span id="certLabel">📎 교회출석증명서 올리기 (PDF · JPG · PNG, 10MB 이하)</span></label>
+          <p class="msg" data-msg="cert"></p>
+        </div>
+      </fieldset>
+      <fieldset class="q" data-q="discount">
+        <legend>5. 할인 (한 가지만)</legend>
+        <div class="seg seg3"><label><input type="radio" name="discount" value="none" checked><span>없음</span></label><label><input type="radio" name="discount" value="returning"><span>재수강·수료생<small>20% 할인</small></span></label><label><input type="radio" name="discount" value="referral"><span>추천 코드<small>첫 달 10% 환급</small></span></label></div>
+        <div id="refBox" hidden class="ref-in"><input type="text" id="refCode" placeholder="추천 코드 (예: RABC123)" maxlength="12" autocapitalize="characters"><button type="button" class="btn btn-sm" id="refCheck">확인</button></div>
+        <p class="msg" data-msg="referral"></p>
+      </fieldset>
+      <fieldset class="q" data-q="info">
+        <legend>6. 신청자 정보</legend>
+        <label class="f">이름<input name="name" autocomplete="name" maxlength="20" required></label>
+        <p class="msg" data-msg="name"></p>
+        <label class="f">연락처<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000" required></label>
+        <p class="msg" data-msg="phone"></p>
+        <label class="f">이메일 <small>(선택)</small><input name="email" type="email" autocomplete="email" maxlength="80"></label>
+        <p class="msg" data-msg="email"></p>
+        <label class="f">출석 교회 <small>(선택)</small><input name="church" maxlength="60"></label>
+      </fieldset>
+      <fieldset class="q" data-q="pay">
+        <legend>7. 결제 수단</legend>
+        <div class="seg"><label><input type="radio" name="pay_method" value="transfer" checked><span>계좌이체<small>실명 입금</small></span></label><label id="cardOpt"><input type="radio" name="pay_method" value="card"><span>카드결제<small id="cardNote">토스페이먼츠</small></span></label></div>
+        <label class="f" id="depBox">입금자명 <small>(신청자와 다르면)</small><input name="depositor" maxlength="20"></label>
+      </fieldset>
+      <fieldset class="q" data-q="agree">
+        <legend>8. 확인과 동의</legend>
+        <label class="chk"><input type="checkbox" name="agree_schedule"><span>수업 일정은 사정에 따라 변경될 수 있음을 확인했습니다.</span></label>
+        <label class="chk"><input type="checkbox" name="agree_refund"><span><a href="#refund" data-close>환불 규정</a>(들은 회차는 1회권 가격으로 계산)을 확인했습니다.</span></label>
+        <label class="chk"><input type="checkbox" name="agree_privacy"><span><a href="privacy.html" target="_blank">개인정보 수집·이용</a>에 동의합니다. (필수)</span></label>
+        <p class="msg" data-msg="agree"></p>
+      </fieldset>
+      <div class="sum" id="sum"></div>
+      <p class="msg msg-all" id="formMsg"></p>
+      <button class="btn btn-lg btn-block" type="submit" id="submitBtn">신청하고 결제하기</button>
+    </form>
+    <div id="applyDone" hidden></div>
+  </div>
+</div>
+
+<!-- 조회 -->
+<div class="sheet" id="lookupSheet" hidden>
+  <div class="sheet-in sm">
+    <div class="sheet-top"><b>내 신청 조회</b><button class="x" data-close aria-label="닫기">✕</button></div>
+    <form id="lookupForm">
+      <label class="f">조회 코드<input name="code" maxlength="12" autocapitalize="characters" required></label>
+      <label class="f">연락처 뒷 4자리<input name="phone4" inputmode="numeric" maxlength="4" required></label>
+      <button class="btn btn-block" type="submit">조회하기</button>
+    </form>
+    <div id="lookupOut"></div>
+  </div>
+</div>
+
+<!-- 후기 슬라이드 -->
+<div class="viewer" id="viewer" hidden><button class="x" data-close aria-label="닫기">✕</button><div class="vw" id="vw"></div></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

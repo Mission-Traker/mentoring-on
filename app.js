@@ -1,0 +1,379 @@
+(function () {
+  "use strict";
+  const M = window.MON;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const won = (n) => `${Number(n).toLocaleString("ko-KR")}원`;
+  const man = (n) => (n % 10000 === 0 ? `${(n / 10000).toLocaleString("ko-KR")}만 원` : won(n));
+  const DOW = ["일", "월", "화", "수", "목", "금", "토"];
+  const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const md = (iso) => { const d = new Date(`${iso}T00:00:00Z`); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${DOW[d.getUTCDay()]})`; };
+  const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
+  const digits = (s) => String(s || "").replace(/\D/g, "");
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* noop */ } } };
+
+  async function api(body) {
+    try {
+      const r = await fetch(M.FN, { method: "POST", headers: { "content-type": "application/json", apikey: M.KEY, Authorization: `Bearer ${M.KEY}` }, body: JSON.stringify(body) });
+      return await r.json();
+    } catch { return { ok: false, reason: "네트워크 오류예요. 잠시 후 다시 시도해 주세요." }; }
+  }
+
+  let CAT = null; // catalog
+  const PRICE_FALLBACK = { vs: { single: 120000, course: 100000, year: 80000, per: 8, yearSessions: 24 }, es: { single: 150000, course: 130000, year: 110000, per: 12, yearSessions: 24 } };
+  const price = () => (CAT && CAT.price) || PRICE_FALLBACK;
+  function priceOf(school, plan, christian, discount) {
+    const p = price()[school];
+    const sessions = plan === "single" ? 1 : plan === "course" ? p.per : p.yearSessions;
+    let unit = plan === "single" ? p.single : plan === "course" ? p.course : p.year;
+    if (!christian) unit *= 2;
+    if (discount === "returning") unit = Math.round(unit * 0.8);
+    return { sessions, unit, amount: unit * sessions, rebate: discount === "referral" ? Math.round(unit * Math.min(2, sessions) * 0.1) : 0 };
+  }
+  const cohortsOf = (course) => (CAT ? CAT.cohorts.filter((c) => c.course === course) : []).sort((a, b) => a.start.localeCompare(b.start));
+  const openCohorts = (course) => cohortsOf(course).filter((c) => c.open_for_apply);
+  const futureDates = (c) => c.sessions.filter((d) => d > kstToday());
+
+  // ── 탭 ──
+  $$("[data-tabs]").forEach((tabs) => {
+    const key = tabs.dataset.tabs;
+    tabs.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      $$("button", tabs).forEach((x) => x.classList.toggle("on", x === b));
+      $$(`[data-pane="${key}"]`).forEach((p) => { p.hidden = p.dataset.k !== b.dataset.t; });
+      if (key === "rv") renderReviews(b.dataset.t);
+      if (key === "tu") renderPrice(b.dataset.t);
+    });
+  });
+
+  // ── 입학 D-day ──
+  function renderIntake() {
+    const today = kstToday();
+    const box = $("#intakeList");
+    box.innerHTML = M.ORDER.map((k) => {
+      const C = M.COURSES[k];
+      const list = openCohorts(k);
+      const c = list[0];
+      if (!c) return `<div class="ik ${C.school}"><span class="day">${C.day}요일 · ${esc(C.name)}</span><span class="nm">다음 기수 준비 중</span></div>`;
+      const d = daysBetween(today, c.start);
+      const nx = list[1];
+      return `<div class="ik ${C.school}" data-cohort="${esc(c.id)}">
+        <span class="bd ${c.confirmed ? "ok" : ""}">${c.confirmed ? "개강 확정" : "모집 중"}</span>
+        <span class="day">${C.day}요일 · ${esc(C.name)}</span>
+        <span class="nm">${esc(c.name)}</span>
+        <span class="dd">${d === 0 ? "D-DAY" : `D-${d}`}</span>
+        <span class="dt">${md(c.start)} 개강 · ${esc(c.class_time)} · ${c.sessions.length}회</span>
+        ${nx ? `<span class="nx">다음 입학 ${md(nx.start)} ${esc(nx.name)}</span>` : ""}
+      </div>`;
+    }).join("");
+  }
+  function renderWeek() {
+    $("#weekTable").innerHTML = M.ORDER.map((k) => {
+      const C = M.COURSES[k]; const c = openCohorts(k)[0];
+      return `<div class="wk ${C.school}"><span class="d">${C.day}</span><div><b>${esc(C.name)} · ${C.n}회</b><small>${c ? `${esc(c.name)} ${md(c.start)} 시작` : "다음 기수 준비 중"}</small></div><span class="t">20:00~23:00</span></div>`;
+    }).join("");
+  }
+  function renderPrice(school) {
+    const p = price()[school];
+    const yearName = school === "vs" ? "자아·비전·멘토" : "주식·부동산";
+    const cards = [
+      { nm: "1회권", who: "그 회차 주제만 한 번", unit: p.single, tot: `1회 · ${man(p.single)}` },
+      { nm: "과정권", who: `한 과정 ${p.per}회`, unit: p.course, tot: `${p.per}회 · 총 ${man(p.course * p.per)}` },
+      { nm: "연간권", who: `${yearName} ${p.yearSessions}회`, unit: p.year, tot: `${p.yearSessions}회 · 총 ${man(p.year * p.yearSessions)}`, best: true },
+    ];
+    $("#priceCards").innerHTML = cards.map((c) => `<div class="pc ${c.best ? "best" : ""}">${c.best ? '<span class="tag">회당 가장 낮음</span>' : ""}<div class="nm">${c.nm}</div><div class="who">${esc(c.who)}</div><div class="big">회당 ${man(c.unit)}</div><div class="tot">${esc(c.tot)} · 일시불</div></div>`).join("");
+  }
+  function renderBiz() {
+    const b = (CAT && CAT.biz) || {};
+    const rows = [
+      b.name && `상호 ${esc(b.name)}${b.ceo ? ` · 대표 ${esc(b.ceo)}` : ""}`,
+      b.bizno && `사업자등록번호 ${esc(b.bizno)}${b.mailorder ? ` · 통신판매업 신고 ${esc(b.mailorder)}` : ""}`,
+      b.addr && `주소 ${esc(b.addr)}`,
+      (b.tel || b.email) && `고객센터 ${esc(b.tel || "")}${b.tel && b.email ? " · " : ""}${esc(b.email || "")}`,
+    ].filter(Boolean);
+    $("#biz").innerHTML = rows.length ? rows.map((r) => `<p>${r}</p>`).join("") : "<p>멘토링연구소</p>";
+  }
+
+  // ── 커리큘럼 ──
+  function renderCourses() {
+    $("#courseList").innerHTML = M.ORDER.map((k) => {
+      const C = M.COURSES[k];
+      return `<div class="cr ${C.school}"><button class="cr-h" aria-expanded="false"><span class="d">${C.day}</span><span><b>${esc(C.name)} · ${C.n}회</b><small>${esc(C.q)}</small></span><i>⌄</i></button>
+        <div class="cr-b"><p>${esc(C.desc)}</p><ol class="tp">${C.topics.map((t, i) => `<li><span>${i + 1}</span><div>${esc(t[0])}<em>${esc(t[1])}</em></div></li>`).join("")}</ol>
+        <div class="tasks">${C.tasks.map((t) => `<span>📱 ${esc(t)}</span>`).join("")}</div></div></div>`;
+    }).join("");
+    $("#courseList").addEventListener("click", (e) => {
+      const h = e.target.closest(".cr-h"); if (!h) return;
+      const cr = h.parentElement; cr.classList.toggle("open"); h.setAttribute("aria-expanded", cr.classList.contains("open"));
+    });
+  }
+
+  // ── 후기 ──
+  function renderReviews(school) {
+    const list = M.REVIEWS[school] || [];
+    $("#rvGrid").innerHTML = list.map((r, i) => `<button class="card rv" data-rv="${school}:${i}"><img src="${esc(r.cover)}" alt="${esc(r.title)}" loading="lazy"><div><small>${esc(r.who)} · 📖 ${r.pages.length}장</small><b>${esc(r.title)}</b><p>${esc(r.quote)}</p></div></button>`).join("");
+  }
+  $("#rvGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-rv]"); if (!b) return;
+    const [s, i] = b.dataset.rv.split(":"); const r = M.REVIEWS[s][Number(i)];
+    $("#vw").innerHTML = r.pages.map((u, k) => `<img src="${esc(u)}" alt="${esc(r.title)} ${k + 1}" loading="lazy">`).join("");
+    openSheet("#viewer");
+  });
+  async function loadConsentedReviews() {
+    const j = await api({ action: "reviews" });
+    if (!j.ok || !j.reviews || !j.reviews.length) return;
+    $("#voiceList").insertAdjacentHTML("afterbegin", j.reviews.map((r) => `<blockquote class="card">${r.photo ? `<img src="${esc(r.photo)}" alt="" style="border-radius:12px;margin-bottom:10px" loading="lazy">` : ""}<p>${esc(r.body)}</p><cite>${esc(r.who)}${r.cohort ? ` · ${esc(r.cohort)}` : ""}${r.course ? ` · ${esc(r.course)}` : ""}</cite></blockquote>`).join(""));
+  }
+
+  // ── 시트 열고 닫기 ──
+  let lastFocus = null;
+  function openSheet(sel) { lastFocus = document.activeElement; const el = $(sel); el.hidden = false; document.body.style.overflow = "hidden"; const f = $("input,select,button", el); if (f) setTimeout(() => f.focus({ preventScroll: true }), 50); }
+  function closeSheet(el) { el.hidden = true; if ($$(".sheet:not([hidden]),.viewer:not([hidden])").length === 0) document.body.style.overflow = ""; if (lastFocus) lastFocus.focus({ preventScroll: true }); }
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-close]"); if (c) { const el = c.closest(".sheet,.viewer"); if (el) { closeSheet(el); if (c.tagName !== "A") e.preventDefault(); } }
+    const o = e.target.closest("[data-open-apply]"); if (o) { e.preventDefault(); openApply(); }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$(".sheet:not([hidden]),.viewer:not([hidden])").forEach(closeSheet); });
+  $$(".sheet,.viewer").forEach((s) => s.addEventListener("click", (e) => { if (e.target === s) closeSheet(s); }));
+
+  // ── 신청서 ──
+  const form = $("#applyForm");
+  const st = { certPath: "", certName: "", certMime: "", refOk: false, refCode: "", touched: new Set(), tried: false };
+  const val = (n) => { const el = form.elements[n]; if (!el) return ""; if (el instanceof RadioNodeList) return el.value; return el.type === "checkbox" ? el.checked : el.value; };
+  function openApply(pre) {
+    $("#applyDone").hidden = true; form.hidden = false;
+    if (pre && pre.cohort) {
+      const c = CAT && CAT.cohorts.find((x) => x.id === pre.cohort);
+      if (c) { form.elements.school.value = c.school; form.elements.plan && (form.elements.plan.value = "course"); }
+    }
+    renderPlan(); renderCohortPick(pre && pre.cohort); update();
+    openSheet("#applySheet");
+  }
+  function renderPlan() {
+    const s = val("school"); const p = price()[s]; const cur = val("plan") || "course";
+    $("#planSeg").innerHTML = [["single", "1회권", `회당 ${man(p.single)}`], ["course", "과정권", `회당 ${man(p.course)}`], ["year", "연간권", `회당 ${man(p.year)}`]]
+      .map(([v, l, sm]) => `<label><input type="radio" name="plan" value="${v}" ${v === cur ? "checked" : ""}><span>${l}<small>${sm}</small></span></label>`).join("");
+  }
+  const courseKeys = (school) => M.ORDER.filter((k) => M.COURSES[k].school === school);
+  function cohortOptions(list, selId) { return list.length ? list.map((c) => `<option value="${esc(c.id)}" ${c.id === selId ? "selected" : ""}>${esc(c.name)} · ${md(c.start)} 시작</option>`).join("") : '<option value="">신청할 수 있는 기수가 없어요</option>'; }
+  function renderCohortPick(pref) {
+    const s = val("school"), plan = val("plan"); const box = $("#cohortPick");
+    const prefC = pref && CAT && CAT.cohorts.find((c) => c.id === pref);
+    if (plan === "year") {
+      const keys = courseKeys(s);
+      if (s === "vs") {
+        box.innerHTML = `<div class="cp"><label>시작 과정<select id="yStart">${keys.map((k) => `<option value="${k}">${M.COURSES[k].day} ${esc(M.COURSES[k].name)}부터</option>`).join("")}</select></label>${keys.map((k) => `<label>${M.COURSES[k].day}요일 ${esc(M.COURSES[k].name)}<select data-y="${k}">${cohortOptions(openCohorts(k))}</select></label>`).join("")}<p class="dates">자아를 마치면 다음 기수 비전으로, 비전을 마치면 다음 기수 멘토로 이어집니다.</p></div>`;
+        const chain = () => {
+          const start = $("#yStart").value; const order = ["self", "vision", "mentor"]; const i0 = order.indexOf(start);
+          const first = openCohorts(start)[0]; if (!first) return;
+          order.forEach((k, i) => {
+            const step = (i - i0 + 3) % 3; const want = first.gen + step;
+            const sel = $(`[data-y="${k}"]`); const hit = openCohorts(k).find((c) => c.gen === want) || openCohorts(k)[Math.min(step, openCohorts(k).length - 1)];
+            if (hit) sel.value = hit.id;
+          });
+          update();
+        };
+        $("#yStart").addEventListener("change", chain); chain();
+      } else {
+        box.innerHTML = `<div class="cp">${keys.map((k) => `<label>${M.COURSES[k].day}요일 ${esc(M.COURSES[k].name)}<select data-y="${k}">${cohortOptions(openCohorts(k))}</select></label>`).join("")}<p class="dates">주식과 부동산은 같은 주에 함께 시작합니다.</p></div>`;
+      }
+    } else {
+      const keys = courseKeys(s);
+      const ck = prefC && prefC.school === s ? prefC.course : keys[0];
+      box.innerHTML = `<div class="cp"><label>과정<select id="cCourse">${keys.map((k) => `<option value="${k}" ${k === ck ? "selected" : ""}>${M.COURSES[k].day}요일 · ${esc(M.COURSES[k].name)} (${M.COURSES[k].n}회)</option>`).join("")}</select></label><label>기수<select id="cCohort"></select></label>${plan === "single" ? '<label>들을 날짜<select id="cDate"></select></label>' : ""}<p class="dates" id="cDates"></p></div>`;
+      const fill = () => {
+        const k = $("#cCourse").value;
+        const list = plan === "single" ? cohortsOf(k).filter((c) => futureDates(c).length) : openCohorts(k);
+        $("#cCohort").innerHTML = cohortOptions(list, prefC && prefC.course === k ? prefC.id : "");
+        fillDates();
+      };
+      const fillDates = () => {
+        const c = CAT && CAT.cohorts.find((x) => x.id === $("#cCohort").value);
+        if (plan === "single") {
+          const C = M.COURSES[$("#cCourse").value];
+          $("#cDate").innerHTML = c ? futureDates(c).map((d) => { const i = c.sessions.indexOf(d); return `<option value="${d}">${md(d)} · ${i + 1}회차 ${esc((C.topics[i] || [""])[0])}</option>`; }).join("") : "";
+          $("#cDates").textContent = "";
+        } else {
+          $("#cDates").textContent = c ? `수업일: ${c.sessions.map(md).join(" · ")}` : "";
+        }
+        update();
+      };
+      $("#cCourse").addEventListener("change", fill); $("#cCohort").addEventListener("change", fillDates);
+      if ($("#cDate")) $("#cDate").addEventListener("change", update);
+      fill();
+    }
+    $$("[data-y]", box).forEach((s2) => s2.addEventListener("change", update));
+  }
+  function selectedCohorts() {
+    if (val("plan") === "year") return $$("[data-y]").map((s) => s.value).filter(Boolean);
+    const v = $("#cCohort") && $("#cCohort").value; return v ? [v] : [];
+  }
+  function checks() {
+    const m = {};
+    const name = String(val("name")).trim(), phone = String(val("phone")).trim(), email = String(val("email")).trim();
+    if (!name) m.name = "이름을 적어 주세요."; else if (/\d/.test(name)) m.name = "이름에는 숫자를 쓸 수 없어요."; else if (!/^[가-힣a-zA-Z\s]{2,20}$/.test(name)) m.name = "이름은 한글·영문 2자 이상으로 적어 주세요.";
+    const d = digits(phone);
+    if (!phone) m.phone = "연락처를 적어 주세요."; else if (/[^\d\s-]/.test(phone)) m.phone = "숫자와 '-'만 적어 주세요."; else if (d.startsWith("010") ? !(d.length === 10 || d.length === 11) : !(d.length >= 9 && d.length <= 12)) m.phone = "연락처 자릿수를 확인해 주세요.";
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) m.email = "이메일 형식을 확인해 주세요.";
+    if (val("christian") === "1" && !st.certPath) m.cert = "교회출석증명서를 올려 주세요. (없으면 '일반'을 고르세요)";
+    if (val("discount") === "referral" && !st.refOk) m.referral = "추천 코드를 입력하고 [확인]을 눌러 주세요.";
+    const ids = selectedCohorts(); const need = val("plan") === "year" ? (val("school") === "vs" ? 3 : 2) : 1;
+    if (ids.length !== need) m.cohort = "수업 기수를 골라 주세요.";
+    if (val("plan") === "single" && !($("#cDate") && $("#cDate").value)) m.cohort = "들을 날짜를 골라 주세요.";
+    if (!val("agree_schedule") || !val("agree_refund") || !val("agree_privacy")) m.agree = "확인과 동의 세 가지에 모두 체크해 주세요.";
+    return m;
+  }
+  function showMsgs(m) {
+    const show = (k) => st.tried || st.touched.has(k);
+    $$("[data-msg]", form).forEach((p) => { const k = p.dataset.msg; p.textContent = show(k) && m[k] ? `⚠️ ${m[k]}` : ""; });
+    $$(".q", form).forEach((q) => { const k = q.dataset.q; const keys = k === "info" ? ["name", "phone", "email"] : k === "cert" ? ["cert"] : k === "discount" ? ["referral"] : [k]; q.classList.toggle("bad", keys.some((x) => show(x) && m[x])); });
+    const cm = $("#cohortPick"); let cmMsg = $("#cohortMsg", form);
+    if (!cmMsg) { cmMsg = document.createElement("p"); cmMsg.className = "msg"; cmMsg.id = "cohortMsg"; cm.after(cmMsg); }
+    cmMsg.textContent = st.tried && m.cohort ? `⚠️ ${m.cohort}` : "";
+  }
+  function update() {
+    const s = val("school"), plan = val("plan") || "course", chr = val("christian") === "1", disc = val("discount");
+    $("#certBox").hidden = !chr; $("#refBox").hidden = disc !== "referral";
+    const pr = priceOf(s, plan, chr, disc);
+    const names = selectedCohorts().map((id) => (CAT && (CAT.cohorts.find((c) => c.id === id) || {}).name) || "").filter(Boolean).join(" · ");
+    $("#sum").innerHTML = `<div class="l">${esc(names || "기수를 골라 주세요")} · ${plan === "single" ? "1회권" : plan === "course" ? "과정권" : "연간권"}</div><div class="tot">총 ${won(pr.amount)}</div><div class="per">회당 ${won(pr.unit)} × ${pr.sessions}회${chr ? " · 크리스천 가격" : " · 일반 가격(증명서 없음)"}${disc === "returning" ? " · 재수강·수료생 20%" : ""}</div>${pr.rebate ? `<div class="rb">추천서 환급 예정 ${won(pr.rebate)} (첫 달 수업 후)</div>` : ""}`;
+    const tk = CAT && CAT.toss_client_key; const card = $("#cardOpt input");
+    card.disabled = !tk; $("#cardNote").textContent = tk ? "토스페이먼츠" : "곧 열려요";
+    if (!tk && val("pay_method") === "card") form.elements.pay_method.value = "transfer";
+    $("#depBox").hidden = val("pay_method") !== "transfer";
+    $("#submitBtn").textContent = val("pay_method") === "card" ? `${won(pr.amount)} 카드결제하기` : `${won(pr.amount)} 신청하기`;
+    showMsgs(checks());
+  }
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "school") { renderPlan(); renderCohortPick(); }
+    if (e.target.name === "plan") renderCohortPick();
+    if (e.target.name === "discount" && e.target.value !== "referral") { st.refOk = false; $('[data-msg="referral"]').textContent = ""; }
+    if (e.target.name) st.touched.add(e.target.name);
+    update();
+  });
+  form.addEventListener("input", (e) => { if (["name", "phone"].includes(e.target.name) && /[^\d\s-]/.test(e.target.value) && e.target.name === "phone") st.touched.add("phone"); if (e.target.name === "name" && /\d/.test(e.target.value)) st.touched.add("name"); update(); });
+  form.addEventListener("focusout", (e) => { if (["name", "phone", "email"].includes(e.target.name)) { st.touched.add(e.target.name); update(); } });
+
+  $("#certFile").addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const lab = $("#certLabel"); const box = lab.parentElement; st.certPath = ""; box.classList.remove("ok");
+    if (!["application/pdf", "image/jpeg", "image/png"].includes(f.type)) { lab.textContent = "📎 PDF · JPG · PNG 파일만 올릴 수 있어요. 다시 골라 주세요."; st.touched.add("cert"); update(); return; }
+    if (f.size > 10 * 1024 * 1024) { lab.textContent = "📎 10MB 이하 파일만 올릴 수 있어요."; st.touched.add("cert"); update(); return; }
+    lab.textContent = "올리는 중…";
+    const u = await api({ action: "upload_url", kind: "cert", mime: f.type, size: f.size });
+    if (!u.ok) { lab.textContent = `📎 ${u.reason || "올리지 못했어요. 다시 시도해 주세요."}`; return; }
+    try {
+      const r = await fetch(u.signedUrl, { method: "PUT", headers: { "content-type": f.type, apikey: M.KEY }, body: f });
+      if (!r.ok) throw new Error();
+      st.certPath = u.path; st.certName = f.name.slice(0, 120); st.certMime = f.type;
+      lab.textContent = `✅ ${f.name} — 올렸어요 (다시 누르면 바꾸기)`; box.classList.add("ok");
+    } catch { lab.textContent = "📎 올리지 못했어요. 다시 시도해 주세요."; }
+    st.touched.add("cert"); update();
+  });
+  $("#refCheck").addEventListener("click", async () => {
+    const code = $("#refCode").value.trim().toUpperCase(); st.touched.add("referral");
+    const msg = $('[data-msg="referral"]');
+    if (!code) { st.refOk = false; update(); return; }
+    const j = await api({ action: "referral_check", code });
+    st.refOk = !!j.ok; st.refCode = j.ok ? code : "";
+    update();
+    msg.textContent = j.ok ? "" : `⚠️ ${j.reason}`;
+    if (j.ok) { msg.insertAdjacentHTML("afterend", ""); $("#refBox").insertAdjacentHTML("afterend", `<p class="small" id="refOkMsg">✅ ${esc(j.referrer)} 님의 추천서가 확인됐어요.</p>`); }
+  });
+  $("#refCode").addEventListener("input", () => { st.refOk = false; const o = $("#refOkMsg"); if (o) o.remove(); update(); });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); st.tried = true;
+    const m = checks(); showMsgs(m);
+    if (Object.keys(m).length) { $("#formMsg").textContent = "형식이 맞지 않거나 비어 있는 항목이 있어요."; const q = $(".q.bad", form) || $("#cohortPick"); if (q) q.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    $("#formMsg").textContent = ""; const btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "신청하는 중…";
+    const body = {
+      action: "apply", website: val("website"), source: new URLSearchParams(location.search).get("src") || "mentoring-on",
+      name: String(val("name")).trim(), phone: String(val("phone")).trim(), email: String(val("email")).trim(), church: String(val("church")).trim(),
+      school: val("school"), plan: val("plan"), cohort_ids: selectedCohorts(), single_date: $("#cDate") ? $("#cDate").value : null,
+      christian: val("christian") === "1", cert_path: st.certPath, cert_name: st.certName, cert_mime: st.certMime,
+      discount: val("discount"), referral_code: st.refCode, pay_method: val("pay_method"), depositor: String(val("depositor")).trim(),
+      agree_refund: !!val("agree_refund"), agree_privacy: !!val("agree_privacy"), agree_schedule: !!val("agree_schedule"),
+    };
+    const j = await api(body);
+    btn.disabled = false; update();
+    if (!j.ok) { $("#formMsg").textContent = `⚠️ ${j.reason || "신청하지 못했어요."}`; return; }
+    const p4 = digits(body.phone).slice(-4);
+    store.set("mon_last", { code: j.code, p4 });
+    if (body.pay_method === "card" && j.toss_client_key) { await payCard(j, body); return; }
+    showDone(j, body);
+  });
+  function showDone(j, body) {
+    form.hidden = true; const d = $("#applyDone"); d.hidden = false;
+    const bank = j.bank || (CAT && CAT.bank);
+    d.innerHTML = `<div class="done"><h3>신청을 받았어요 🙏</h3><p>조회 코드</p><div class="code">${esc(j.code)}</div>
+      <dl class="kv"><dt>신청</dt><dd>${esc(j.orderName || "")}</dd><dt>결제 금액</dt><dd>${won(j.amount)}</dd><dt>회당</dt><dd>${won(j.unit)} × ${j.sessions}회</dd>${j.rebate ? `<dt>추천서 환급</dt><dd>${won(j.rebate)} (첫 달 수업 후)</dd>` : ""}</dl>
+      ${bank ? `<div class="bank"><p class="small">아래 계좌로 <b>${esc(body.depositor || body.name)}</b> 이름으로 입금해 주세요.</p><b>${esc(bank)}</b></div>` : `<div class="bank">입금 계좌는 곧 연락드릴게요.</div>`}
+      <p class="small">입금이 확인되면 개강 안내(웹앱 계정 연결 · Zoom 링크)를 보내 드립니다. 조회 코드와 연락처 뒷 4자리로 언제든 신청 상태를 볼 수 있어요.</p>
+      <button class="btn btn-block" data-close>닫기</button></div>`;
+    d.scrollIntoView({ block: "start" });
+  }
+  async function loadToss() {
+    if (window.TossPayments) return window.TossPayments;
+    await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://js.tosspayments.com/v2/standard"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    return window.TossPayments;
+  }
+  async function payCard(j, body) {
+    try {
+      const TP = await loadToss();
+      const tp = TP(j.toss_client_key);
+      const payment = tp.payment({ customerKey: TP.ANONYMOUS });
+      await payment.requestPayment({
+        method: "CARD", amount: { currency: "KRW", value: j.amount }, orderId: j.orderId, orderName: j.orderName,
+        successUrl: `${location.origin}/?pay=success`, failUrl: `${location.origin}/?pay=fail&code=${encodeURIComponent(j.code)}`,
+        customerName: body.name, customerMobilePhone: digits(body.phone),
+      });
+    } catch (err) {
+      $("#formMsg").textContent = "⚠️ 카드결제창을 열지 못했어요. 계좌이체로 안내해 드릴게요.";
+      showDone(j, body);
+    }
+  }
+  async function handlePayReturn() {
+    const q = new URLSearchParams(location.search);
+    if (q.get("pay") === "success" && q.get("paymentKey")) {
+      openSheet("#applySheet"); form.hidden = true; const d = $("#applyDone"); d.hidden = false; d.innerHTML = '<div class="done"><h3>결제를 확인하는 중…</h3></div>';
+      const j = await api({ action: "toss_confirm", paymentKey: q.get("paymentKey"), orderId: q.get("orderId"), amount: Number(q.get("amount")) });
+      d.innerHTML = j.ok
+        ? `<div class="done"><h3>결제가 끝났어요 🎉</h3><p>조회 코드</p><div class="code">${esc(j.code)}</div><p class="small">개강 안내(웹앱 계정 연결 · Zoom 링크)를 보내 드릴게요.</p><button class="btn btn-block" data-close>닫기</button></div>`
+        : `<div class="done"><h3>결제를 마치지 못했어요</h3><p>${esc(j.reason || "")}</p><p class="small">신청은 저장돼 있어요. 계좌이체로 안내해 드리거나 다시 시도해 주세요.</p><button class="btn btn-block" data-close>닫기</button></div>`;
+      history.replaceState(null, "", location.pathname);
+    } else if (q.get("pay") === "fail") {
+      openSheet("#applySheet"); form.hidden = true; const d = $("#applyDone"); d.hidden = false;
+      d.innerHTML = `<div class="done"><h3>카드결제를 취소했어요</h3><p class="small">신청은 저장돼 있어요${q.get("code") ? ` (조회 코드 ${esc(q.get("code"))})` : ""}. 계좌이체로 입금하셔도 됩니다.</p><div class="bank"><b>${esc((CAT && CAT.bank) || "")}</b></div><button class="btn btn-block" data-close>닫기</button></div>`;
+      history.replaceState(null, "", location.pathname);
+    }
+  }
+
+  // ── 조회 ──
+  $("#openLookup").addEventListener("click", () => { const l = store.get("mon_last"); if (l) { $("#lookupForm").elements.code.value = l.code; $("#lookupForm").elements.phone4.value = l.p4; } openSheet("#lookupSheet"); });
+  const PAY = { pending: "입금 대기", paid: "결제 완료", canceled: "취소", refunded: "환불" };
+  const CERT = { none: "제출 안 함(일반 가격)", submitted: "확인 중", approved: "확인 완료", rejected: "다시 제출 필요" };
+  $("#lookupForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const f = e.target;
+    const j = await api({ action: "lookup", code: f.elements.code.value.trim(), phone4: f.elements.phone4.value.trim() });
+    const out = $("#lookupOut");
+    if (!j.ok) { out.innerHTML = `<p class="msg">⚠️ ${esc(j.reason)}</p>`; return; }
+    const a = j.app; const names = (a.cohort_ids || []).map((id) => (CAT && (CAT.cohorts.find((c) => c.id === id) || {}).name) || id).join(" · ");
+    out.innerHTML = `<dl class="kv"><dt>이름</dt><dd>${esc(a.name)}</dd><dt>신청</dt><dd>${esc(names)} ${a.plan === "single" ? `1회권 (${md(a.single_date)})` : a.plan === "course" ? "과정권" : "연간권"}</dd><dt>금액</dt><dd>${won(a.amount)} (회당 ${won(a.unit_price)} × ${a.sessions}회)</dd><dt>결제</dt><dd>${PAY[a.pay_status] || a.pay_status}${a.pay_method === "card" ? " · 카드" : " · 계좌이체"}</dd><dt>증명서</dt><dd>${CERT[a.cert_status] || a.cert_status}</dd>${a.rebate_amount ? `<dt>추천서 환급</dt><dd>${won(a.rebate_amount)}</dd>` : ""}</dl>${a.pay_status === "pending" && j.bank ? `<div class="bank"><p class="small">입금 계좌</p><b>${esc(j.bank)}</b></div>` : ""}`;
+  });
+
+  // ── 시작 ──
+  renderCourses(); renderReviews("vs"); renderPrice("vs");
+  (async () => {
+    const j = await api({ action: "catalog" });
+    if (j.ok) CAT = j;
+    renderIntake(); renderWeek(); renderPrice("vs"); renderBiz();
+    const q = new URLSearchParams(location.search);
+    if (q.get("ref")) { openApply(); form.elements.discount.value = "referral"; $("#refCode").value = q.get("ref").toUpperCase(); update(); $("#refCheck").click(); }
+    else if (location.hash === "#apply-now") openApply();
+    handlePayReturn();
+    loadConsentedReviews();
+  })();
+  $("#intakeList").addEventListener("click", (e) => { const c = e.target.closest("[data-cohort]"); if (c) openApply({ cohort: c.dataset.cohort }); });
+})();
