@@ -23,13 +23,16 @@
   let CAT = null; // catalog
   const PRICE_FALLBACK = { vs: { single: 120000, course: 100000, year: 80000, per: 8, yearSessions: 24 }, es: { single: 150000, course: 130000, year: 110000, per: 12, yearSessions: 24 } };
   const price = () => (CAT && CAT.price) || PRICE_FALLBACK;
+  const VAT = 0.1; // 모든 가격은 부가세 별도 — 결제 금액 = 공급가 + 부가세 10%
+  const withVat = (n) => n + Math.round(n * VAT);
   function priceOf(school, plan, christian, discount) {
     const p = price()[school];
     const sessions = plan === "single" ? 1 : plan === "course" ? p.per : p.yearSessions;
     let unit = plan === "single" ? p.single : plan === "course" ? p.course : p.year;
     if (!christian) unit *= 2;
     if (discount === "returning") unit = Math.round(unit * 0.8);
-    return { sessions, unit, amount: unit * sessions, rebate: discount === "referral" ? Math.round(unit * Math.min(2, sessions) * 0.1) : 0 };
+    const supply = unit * sessions, vat = Math.round(supply * VAT);
+    return { sessions, unit, supply, vat, amount: supply + vat, rebate: discount === "referral" ? Math.round(unit * Math.min(2, sessions) * 0.1) : 0 };
   }
   const cohortsOf = (course) => (CAT ? CAT.cohorts.filter((c) => c.course === course) : []).sort((a, b) => a.start.localeCompare(b.start));
   const openCohorts = (course) => cohortsOf(course).filter((c) => c.open_for_apply);
@@ -78,11 +81,11 @@
     const p = price()[school];
     const yearName = school === "vs" ? "자아·비전·멘토" : "주식·부동산";
     const cards = [
-      { nm: "1회권", who: "그 회차 주제만 한 번", unit: p.single, tot: `1회 · ${man(p.single)}` },
-      { nm: "과정권", who: `한 과정 ${p.per}회`, unit: p.course, tot: `${p.per}회 · 총 ${man(p.course * p.per)}` },
-      { nm: "연간권", who: `${yearName} ${p.yearSessions}회`, unit: p.year, tot: `${p.yearSessions}회 · 총 ${man(p.year * p.yearSessions)}`, best: true },
+      { nm: "1회권", who: "그 회차 주제만 한 번", unit: p.single, tot: `1회 · ${man(p.single)} · 부가세 포함 ${won(withVat(p.single))}` },
+      { nm: "과정권", who: `한 과정 ${p.per}회`, unit: p.course, tot: `${p.per}회 · 총 ${man(p.course * p.per)} · 부가세 포함 ${won(withVat(p.course * p.per))}` },
+      { nm: "연간권", who: `${yearName} ${p.yearSessions}회`, unit: p.year, tot: `${p.yearSessions}회 · 총 ${man(p.year * p.yearSessions)} · 부가세 포함 ${won(withVat(p.year * p.yearSessions))}`, best: true },
     ];
-    $("#priceCards").innerHTML = cards.map((c) => `<div class="pc ${c.best ? "best" : ""}">${c.best ? '<span class="tag">회당 가장 낮음</span>' : ""}<div class="nm">${c.nm}</div><div class="who">${esc(c.who)}</div><div class="big">회당 ${man(c.unit)}</div><div class="tot">${esc(c.tot)} · 일시불</div></div>`).join("");
+    $("#priceCards").innerHTML = cards.map((c) => `<div class="pc ${c.best ? "best" : ""}">${c.best ? '<span class="tag">회당 가장 낮음</span>' : ""}<div class="nm">${c.nm}</div><div class="who">${esc(c.who)}</div><div class="big">회당 ${man(c.unit)}<small class="vat">부가세 별도</small></div><div class="tot">${esc(c.tot)} · 일시불</div></div>`).join("");
   }
   function renderBiz() {
     const b = (CAT && CAT.biz) || {};
@@ -152,7 +155,7 @@
   }
   function renderPlan() {
     const s = val("school"); const p = price()[s]; const cur = val("plan") || "course";
-    $("#planSeg").innerHTML = [["single", "1회권", `회당 ${man(p.single)}`], ["course", "과정권", `회당 ${man(p.course)}`], ["year", "연간권", `회당 ${man(p.year)}`]]
+    $("#planSeg").innerHTML = [["single", "1회권", `회당 ${man(p.single)}+VAT`], ["course", "과정권", `회당 ${man(p.course)}+VAT`], ["year", "연간권", `회당 ${man(p.year)}+VAT`]]
       .map(([v, l, sm]) => `<label><input type="radio" name="plan" value="${v}" ${v === cur ? "checked" : ""}><span>${l}<small>${sm}</small></span></label>`).join("");
   }
   const courseKeys = (school) => M.ORDER.filter((k) => M.COURSES[k].school === school);
@@ -237,7 +240,7 @@
     $("#certBox").hidden = !chr; $("#refBox").hidden = disc !== "referral";
     const pr = priceOf(s, plan, chr, disc);
     const names = selectedCohorts().map((id) => (CAT && (CAT.cohorts.find((c) => c.id === id) || {}).name) || "").filter(Boolean).join(" · ");
-    $("#sum").innerHTML = `<div class="l">${esc(names || "기수를 골라 주세요")} · ${plan === "single" ? "1회권" : plan === "course" ? "과정권" : "연간권"}</div><div class="tot">총 ${won(pr.amount)}</div><div class="per">회당 ${won(pr.unit)} × ${pr.sessions}회${chr ? " · 크리스천 가격" : " · 일반 가격(증명서 없음)"}${disc === "returning" ? " · 재수강·수료생 20%" : ""}</div>${pr.rebate ? `<div class="rb">추천서 환급 예정 ${won(pr.rebate)} (첫 달 수업 후)</div>` : ""}`;
+    $("#sum").innerHTML = `<div class="l">${esc(names || "기수를 골라 주세요")} · ${plan === "single" ? "1회권" : plan === "course" ? "과정권" : "연간권"}</div><div class="tot">총 ${won(pr.amount)}</div><div class="per">수업료 ${won(pr.supply)} + 부가세(10%) ${won(pr.vat)}</div><div class="per">회당 ${won(pr.unit)}(부가세 별도) × ${pr.sessions}회${chr ? " · 크리스천 가격" : " · 일반 가격(증명서 없음)"}${disc === "returning" ? " · 재수강·수료생 20%" : ""}</div>${pr.rebate ? `<div class="rb">추천서 환급 예정 ${won(pr.rebate)} (첫 달 수업 후)</div>` : ""}`;
     const tk = CAT && CAT.toss_client_key; const card = $("#cardOpt input");
     card.disabled = !tk; $("#cardNote").textContent = tk ? "토스페이먼츠" : "곧 열려요";
     if (!tk && val("pay_method") === "card") form.elements.pay_method.value = "transfer";
@@ -308,7 +311,7 @@
     form.hidden = true; const d = $("#applyDone"); d.hidden = false;
     const bank = j.bank || (CAT && CAT.bank);
     d.innerHTML = `<div class="done"><h3>신청을 받았어요 🙏</h3><p>조회 코드</p><div class="code">${esc(j.code)}</div>
-      <dl class="kv"><dt>신청</dt><dd>${esc(j.orderName || "")}</dd><dt>결제 금액</dt><dd>${won(j.amount)}</dd><dt>회당</dt><dd>${won(j.unit)} × ${j.sessions}회</dd>${j.rebate ? `<dt>추천서 환급</dt><dd>${won(j.rebate)} (첫 달 수업 후)</dd>` : ""}</dl>
+      <dl class="kv"><dt>신청</dt><dd>${esc(j.orderName || "")}</dd><dt>수업료</dt><dd>${won(j.supply)} (회당 ${won(j.unit)} × ${j.sessions}회)</dd><dt>부가세(10%)</dt><dd>${won(j.vat)}</dd><dt>결제 금액</dt><dd>${won(j.amount)}</dd>${j.rebate ? `<dt>추천서 환급</dt><dd>${won(j.rebate)} (첫 달 수업 후)</dd>` : ""}</dl>
       ${bank ? `<div class="bank"><p class="small">아래 계좌로 <b>${esc(body.depositor || body.name)}</b> 이름으로 입금해 주세요.</p><b>${esc(bank)}</b></div>` : `<div class="bank">입금 계좌는 곧 연락드릴게요.</div>`}
       <p class="small">입금이 확인되면 개강 안내(웹앱 계정 연결 · Zoom 링크)를 보내 드립니다. 조회 코드와 연락처 뒷 4자리로 언제든 신청 상태를 볼 수 있어요.</p>
       <button class="btn btn-block" data-close>닫기</button></div>`;
@@ -360,7 +363,7 @@
     const out = $("#lookupOut");
     if (!j.ok) { out.innerHTML = `<p class="msg">⚠️ ${esc(j.reason)}</p>`; return; }
     const a = j.app; const names = (a.cohort_ids || []).map((id) => (CAT && (CAT.cohorts.find((c) => c.id === id) || {}).name) || id).join(" · ");
-    out.innerHTML = `<dl class="kv"><dt>이름</dt><dd>${esc(a.name)}</dd><dt>신청</dt><dd>${esc(names)} ${a.plan === "single" ? `1회권 (${md(a.single_date)})` : a.plan === "course" ? "과정권" : "연간권"}</dd><dt>금액</dt><dd>${won(a.amount)} (회당 ${won(a.unit_price)} × ${a.sessions}회)</dd><dt>결제</dt><dd>${PAY[a.pay_status] || a.pay_status}${a.pay_method === "card" ? " · 카드" : " · 계좌이체"}</dd><dt>증명서</dt><dd>${CERT[a.cert_status] || a.cert_status}</dd>${a.rebate_amount ? `<dt>추천서 환급</dt><dd>${won(a.rebate_amount)}</dd>` : ""}</dl>${a.pay_status === "pending" && j.bank ? `<div class="bank"><p class="small">입금 계좌</p><b>${esc(j.bank)}</b></div>` : ""}`;
+    out.innerHTML = `<dl class="kv"><dt>이름</dt><dd>${esc(a.name)}</dd><dt>신청</dt><dd>${esc(names)} ${a.plan === "single" ? `1회권 (${md(a.single_date)})` : a.plan === "course" ? "과정권" : "연간권"}</dd><dt>금액</dt><dd>${won(a.amount)} (수업료 ${won(a.supply_amount || a.amount)} + 부가세 ${won(a.vat_amount || 0)})</dd><dt>결제</dt><dd>${PAY[a.pay_status] || a.pay_status}${a.pay_method === "card" ? " · 카드" : " · 계좌이체"}</dd><dt>증명서</dt><dd>${CERT[a.cert_status] || a.cert_status}</dd>${a.rebate_amount ? `<dt>추천서 환급</dt><dd>${won(a.rebate_amount)}</dd>` : ""}</dl>${a.pay_status === "pending" && j.bank ? `<div class="bank"><p class="small">입금 계좌</p><b>${esc(j.bank)}</b></div>` : ""}`;
   });
 
   // ── 시작 ──
