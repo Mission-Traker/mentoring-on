@@ -82,10 +82,14 @@ window.MON = {
   ORDER: ["self", "vision", "mentor", "stock", "realty"],
   REVIEWS: {
     vs: [
+      // ·416 11월 베스트 후기 (윤멘토 제공 카드뉴스)
+      { who: "52기 · 김은송 멘티 · 11월 베스트", title: "김은송 멘티의 삶을 바꾸는 배움", quote: "지식을 쌓는 배움에서 삶을 바꾸는 배움으로 — 배운 것을 나만의 언어로 정리하고, 삶과 관계 속에서 실천하기까지의 기록.", cover: "images/review_kimeunsong_cover.jpg", pages: ["images/review_kimeunsong_cover.jpg", "images/review_kimeunsong_01.jpg", "images/review_kimeunsong_02.jpg", "images/review_end_logo.jpg"] },
       { who: "52기 · 김민수 멘티", title: "김민수 멘티의 자기 객관화", quote: "나에 대해 아는 것을 회피 않기 — 나를 넘어뜨리는 트리거를 직시하고, 나만의 작동법을 찾아가는 시간의 기록.", cover: "https://vision-school-web.vercel.app/images/review_kimminsoo_cover.png", pages: [1, 2, 3, 4, 5, 6, 7].map((i) => `https://vision-school-web.vercel.app/images/review_kimminsoo_0${i}.png`) },
       { who: "52기 · 김예찬 멘티", title: "김예찬 멘티의 별 거 아닌 것", quote: "별 거 아닌 것들을 별 것으로 만드는 것 — 매일의 작은 행동이 쌓여 인격이 되는, 공존의 가치를 배운 수업의 기록.", cover: "https://vision-school-web.vercel.app/images/review_kimyechan_cover.png", pages: [1, 2, 3, 4, 5, 6, 7].map((i) => `https://vision-school-web.vercel.app/images/review_kimyechan_0${i}.png`) },
     ],
     es: [
+      // ·416 10월 베스트 후기 (윤멘토 제공 카드뉴스)
+      { who: "9기 · 이지혜 멘티 · 10월 베스트", title: "이지혜 멘티의 평생의 안목", quote: "당장의 수익을 넘어 평생의 안목 기르기 — 2년의 주식 공부와 랜선 임장으로, 경제 공부가 가치관과 습관이 되어 가는 기록.", cover: "images/review_leejihye_cover.jpg", pages: ["images/review_leejihye_cover.jpg", "images/review_leejihye_01.jpg", "images/review_leejihye_02.jpg", "images/review_leejihye_03.jpg", "images/review_end_logo.jpg"] },
       { who: "9기 · 이소정 멘티", title: "이소정 멘티의 3년 여정", quote: "경제 문맹에서 투자자로 — 청지기 정신으로 자산을 바라보게 된 변화의 기록.", cover: "https://economy-school-web.vercel.app/images/review_lee_sojung_main.png", pages: ["https://economy-school-web.vercel.app/images/review_lee_sojung_main.png", ...[2, 3, 4, 5, 6, 7, 8, 9].map((i) => `https://economy-school-web.vercel.app/images/sojung_0${i}.png`), "https://economy-school-web.vercel.app/images/sojung_10.png", "https://economy-school-web.vercel.app/images/sojung_11.png"] },
       { who: "9기 · 이해민 멘티", title: "이해민 멘티의 실전 기록", quote: "주식·부동산을 직접 해보며 배운 것들 — 숫자 너머 신앙의 태도를 배운 시간.", cover: "https://economy-school-web.vercel.app/images/review_lee_haemin_main.png", pages: ["https://economy-school-web.vercel.app/images/review_lee_haemin_main.png", ...[2, 3, 4, 5, 6].map((i) => `https://economy-school-web.vercel.app/images/haemin_0${i}.png`)] },
     ],
