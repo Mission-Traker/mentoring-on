@@ -323,8 +323,9 @@
     d.innerHTML = `<div class="done"><h3>신청을 받았어요 🙏</h3><p>조회 코드</p><div class="code">${esc(j.code)}</div>
       <dl class="kv"><dt>신청</dt><dd>${esc(j.orderName || "")}</dd><dt>수업료</dt><dd>${won(j.supply)} (회당 ${won(j.unit)} × ${j.sessions}회)</dd><dt>부가세(10%)</dt><dd>${won(j.vat)}</dd><dt>결제 금액</dt><dd>${won(j.amount)}</dd>${j.rebate ? `<dt>추천서 환급</dt><dd>${won(j.rebate)} (첫 달 수업 후)</dd>` : ""}</dl>
       ${bank ? `<div class="bank"><p class="small">아래 계좌로 <b>${esc(body.depositor || body.name)}</b> 이름으로 입금해 주세요.</p><b>${esc(bank)}</b></div>` : `<div class="bank">입금 계좌는 곧 연락드릴게요.</div>`}
-      <p class="small">입금이 확인되면 개강 안내(웹앱 계정 연결 · Zoom 링크)를 보내 드립니다. 조회 코드와 연락처 뒷 4자리로 언제든 신청 상태를 볼 수 있어요.</p>
-      <button class="btn btn-block" data-close>닫기</button></div>`;
+      <p class="small">입금이 확인되면 <b>Zoom 면접(20분)</b> 시간을 직접 고를 수 있어요. 면접 뒤 함께하기 어렵다고 판단되면 결제 금액을 전액 환불해 드려요. 조회 코드와 연락처 뒷 4자리로 언제든 신청 상태를 볼 수 있어요.</p>
+      <a class="btn btn-block" href="${M.APP}/apply?code=${encodeURIComponent(j.code)}" target="_blank" rel="noopener">내 신청 · 면접 예약 열기 →</a>
+      <button class="btn btn-block btn-ghost" data-close>닫기</button></div>`;
     d.scrollIntoView({ block: "start" });
   }
   async function loadToss() {
@@ -353,7 +354,7 @@
       openSheet("#applySheet"); form.hidden = true; const d = $("#applyDone"); d.hidden = false; d.innerHTML = '<div class="done"><h3>결제를 확인하는 중…</h3></div>';
       const j = await api({ action: "toss_confirm", paymentKey: q.get("paymentKey"), orderId: q.get("orderId"), amount: Number(q.get("amount")) });
       d.innerHTML = j.ok
-        ? `<div class="done"><h3>결제가 끝났어요 🎉</h3><p>조회 코드</p><div class="code">${esc(j.code)}</div><p class="small">개강 안내(웹앱 계정 연결 · Zoom 링크)를 보내 드릴게요.</p><button class="btn btn-block" data-close>닫기</button></div>`
+        ? `<div class="done"><h3>결제가 끝났어요 🎉</h3><p>조회 코드</p><div class="code">${esc(j.code)}</div><p class="small">이제 Zoom 면접(20분) 시간을 골라 주세요. 면접 뒤 함께하기 어렵다고 판단되면 전액 환불해 드려요.</p><a class="btn btn-block" href="${M.APP}/apply?code=${encodeURIComponent(j.code)}" target="_blank" rel="noopener">면접 시간 고르기 →</a><button class="btn btn-block btn-ghost" data-close>닫기</button></div>`
         : `<div class="done"><h3>결제를 마치지 못했어요</h3><p>${esc(j.reason || "")}</p><p class="small">신청은 저장돼 있어요. 계좌이체로 안내해 드리거나 다시 시도해 주세요.</p><button class="btn btn-block" data-close>닫기</button></div>`;
       history.replaceState(null, "", location.pathname);
     } else if (q.get("pay") === "fail") {
@@ -367,13 +368,14 @@
   $("#openLookup").addEventListener("click", () => { const l = store.get("mon_last"); if (l) { $("#lookupForm").elements.code.value = l.code; $("#lookupForm").elements.phone4.value = l.p4; } openSheet("#lookupSheet"); });
   const PAY = { pending: "입금 대기", paid: "결제 완료", canceled: "취소", refunded: "환불" };
   const CERT = { none: "제출 안 함(일반 가격)", submitted: "확인 중", approved: "확인 완료", rejected: "다시 제출 필요" };
+  const IV = { none: "예약 전", booked: "예약됨", passed: "합격", failed: "불합격(전액 환불)", noshow: "불참 — 다시 골라 주세요" }; // ·424
   $("#lookupForm").addEventListener("submit", async (e) => {
     e.preventDefault(); const f = e.target;
     const j = await api({ action: "lookup", code: f.elements.code.value.trim(), phone4: f.elements.phone4.value.trim() });
     const out = $("#lookupOut");
     if (!j.ok) { out.innerHTML = `<p class="msg">⚠️ ${esc(j.reason)}</p>`; return; }
     const a = j.app; const names = (a.cohort_ids || []).map((id) => (CAT && (CAT.cohorts.find((c) => c.id === id) || {}).name) || id).join(" · ");
-    out.innerHTML = `<dl class="kv"><dt>이름</dt><dd>${esc(a.name)}</dd><dt>신청</dt><dd>${esc(names)} ${a.plan === "single" ? `1회권 (${md(a.single_date)})` : a.plan === "course" ? "과정권" : "연간권"}</dd><dt>금액</dt><dd>${won(a.amount)} (수업료 ${won(a.supply_amount || a.amount)} + 부가세 ${won(a.vat_amount || 0)})</dd><dt>결제</dt><dd>${PAY[a.pay_status] || a.pay_status}${a.pay_method === "card" ? " · 카드" : " · 계좌이체"}</dd><dt>증명서</dt><dd>${CERT[a.cert_status] || a.cert_status}</dd>${a.rebate_amount ? `<dt>추천서 환급</dt><dd>${won(a.rebate_amount)}</dd>` : ""}</dl>${a.pay_status === "pending" && j.bank ? `<div class="bank"><p class="small">입금 계좌</p><b>${esc(j.bank)}</b></div>` : ""}`;
+    out.innerHTML = `<dl class="kv"><dt>이름</dt><dd>${esc(a.name)}</dd><dt>신청</dt><dd>${esc(names)} ${a.plan === "single" ? `1회권 (${md(a.single_date)})` : a.plan === "course" ? "과정권" : "연간권"}</dd><dt>금액</dt><dd>${won(a.amount)} (수업료 ${won(a.supply_amount || a.amount)} + 부가세 ${won(a.vat_amount || 0)})</dd><dt>결제</dt><dd>${PAY[a.pay_status] || a.pay_status}${a.pay_method === "card" ? " · 카드" : " · 계좌이체"}</dd><dt>증명서</dt><dd>${CERT[a.cert_status] || a.cert_status}</dd>${a.rebate_amount ? `<dt>추천서 환급</dt><dd>${won(a.rebate_amount)}</dd>` : ""}${a.pay_status === "paid" && j.interview ? `<dt>면접</dt><dd>${IV[j.interview.status] || j.interview.status}</dd>` : ""}</dl>${a.pay_status === "pending" && j.bank ? `<div class="bank"><p class="small">입금 계좌</p><b>${esc(j.bank)}</b></div><p class="small">입금이 확인되면 Zoom 면접(20분) 시간을 고를 수 있어요.</p>` : ""}${a.pay_status === "paid" && a.status !== "canceled" ? `<a class="btn btn-block" href="${M.APP}/apply?code=${encodeURIComponent(a.code)}" target="_blank" rel="noopener">${j.interview && j.interview.status === "booked" ? "면접 시간 · Zoom 링크 보기 →" : "면접 시간 고르기 →"}</a>` : ""}`;
   });
 
   // ── ·406 주말 오프라인 모임: 크로스인 모임(events) 중 모집 중인 것을 읽어 '바로 신청하기'로 연결 ──
