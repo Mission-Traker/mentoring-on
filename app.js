@@ -66,7 +66,8 @@
         <span class="day">${C.day}요일 · ${esc(C.name)}</span>
         <span class="nm">${esc(c.name)}</span>
         <span class="dd">${d === 0 ? "D-DAY" : `D-${d}`}</span>
-        <span class="dt">${md(c.start)} 개강 · ${esc(c.class_time)} · ${c.sessions.length}회</span>
+        <span class="dt">${md(c.start)} 개강 · ${c.sessions.length}회</span>
+        <span class="dt dp">제공기간 ${md(c.start)}~${md(c.end)}</span>
         ${nx ? `<span class="nx">다음 입학 ${md(nx.start)} ${esc(nx.name)}</span>` : ""}
       </div>`;
     }).join("");
@@ -95,7 +96,7 @@
       b.addr && `주소 ${esc(b.addr)}`,
       (b.tel || b.email) && `고객센터 ${esc(b.tel || "")}${b.tel && b.email ? " · " : ""}${esc(b.email || "")}`,
     ].filter(Boolean);
-    $("#biz").innerHTML = rows.length ? rows.map((r) => `<p>${r}</p>`).join("") : "<p>멘토링연구소</p>";
+    $("#biz").innerHTML = rows.length ? rows.map((r) => `<p>${r}</p>`).join("") : "<p>멘토링대학교</p>";
   }
 
   // ── 커리큘럼 ──
@@ -250,7 +251,9 @@
     $("#certBox").hidden = !chr; $("#refBox").hidden = disc !== "referral";
     const pr = priceOf(s, plan, chr, disc);
     const names = selectedCohorts().map((id) => (CAT && (CAT.cohorts.find((c) => c.id === id) || {}).name) || "").filter(Boolean).join(" · ");
-    $("#sum").innerHTML = `<div class="l">${esc(names || "기수를 골라 주세요")} · ${plan === "single" ? "1회권" : plan === "course" ? "과정권" : "연간권"}</div><div class="tot">총 ${won(pr.amount)}</div><div class="per">수업료 ${won(pr.supply)} + 부가세(10%) ${won(pr.vat)}</div><div class="per">회당 ${won(pr.unit)}(부가세 별도) × ${pr.sessions}회${chr ? " · 크리스천 가격" : " · 일반 가격(증명서 없음)"}${disc === "returning" ? " · 재수강·수료생 20%" : ""}</div>${pr.rebate ? `<div class="rb">추천서 환급 예정 ${won(pr.rebate)} (첫 달 수업 후)</div>` : ""}`;
+    const ends = selectedCohorts().map((id) => (CAT && (CAT.cohorts.find((c) => c.id === id) || {}).end) || "").filter(Boolean).sort();
+    const lastDay = plan === "single" ? ($("#cDate") && $("#cDate").value) || "" : ends[ends.length - 1] || "";
+    $("#sum").innerHTML = `<div class="l">${esc(names || "기수를 골라 주세요")} · ${plan === "single" ? "1회권" : plan === "course" ? "과정권" : "연간권"}</div><div class="tot">총 ${won(pr.amount)}</div><div class="per">수업료 ${won(pr.supply)} + 부가세(10%) ${won(pr.vat)}</div><div class="per">회당 ${won(pr.unit)}(부가세 별도) × ${pr.sessions}회${chr ? " · 크리스천 가격" : " · 일반 가격(증명서 없음)"}${disc === "returning" ? " · 재수강·수료생 20%" : ""}</div>${lastDay ? `<div class="per">서비스 제공기간: 결제일부터 ${md(lastDay)} 마지막 수업까지</div>` : ""}${pr.rebate ? `<div class="rb">추천서 환급 예정 ${won(pr.rebate)} (첫 달 수업 후)</div>` : ""}`;
     const tk = CAT && CAT.toss_client_key; const card = $("#cardOpt input");
     card.disabled = !tk; $("#cardNote").textContent = tk ? "토스페이먼츠" : "곧 열려요";
     if (!tk && val("pay_method") === "card") form.elements.pay_method.value = "transfer";
