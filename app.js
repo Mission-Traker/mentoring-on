@@ -35,8 +35,10 @@
     return { sessions, unit, supply, vat, amount: supply + vat, rebate: discount === "referral" ? Math.round(unit * Math.min(2, sessions) * 0.1) : 0 };
   }
   const cohortsOf = (course) => (CAT ? CAT.cohorts.filter((c) => c.course === course) : []).sort((a, b) => a.start.localeCompare(b.start));
-  // ·449 토스 심사: 연간권 판매 중단 · 과정마다 가장 가까운 기수 하나만 · 마지막 수업일이 오늘부터 7개월 안인 기수만(결제일~종강 7개월 이내)
-  const MAX_MONTHS = 7;
+  // ·449·450 토스 심사: 연간권 판매 중단 · 과정마다 가장 가까운 기수 하나만 · 마지막 수업일이 오늘부터 6개월 안인 기수만(결제일~종강 6개월 이내 · 1년은 상·하반기 두 번 결제)
+  const MAX_MONTHS = 6;
+  const nearestCohort = (course) => cohortsOf(course).filter((c) => c.open_for_apply)[0];
+  const applyFrom = (c) => { const d = new Date(`${c.end}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() - MAX_MONTHS); return d.toISOString().slice(0, 10); };
   const capDay = () => { const d = new Date(`${(CAT && CAT.today) || kstToday()}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + MAX_MONTHS); return d.toISOString().slice(0, 10); };
   const openCohorts = (course) => cohortsOf(course).filter((c) => c.open_for_apply).slice(0, 1).filter((c) => c.end <= capDay());
   const futureDates = (c) => c.sessions.filter((d) => d > kstToday() && d <= capDay());
@@ -61,6 +63,8 @@
       const C = M.COURSES[k];
       const list = openCohorts(k);
       const c = list[0];
+      const w = !c && nearestCohort(k);
+      if (w) return `<div class="ik ${C.school}"><span class="bd">곧 모집</span><span class="day">${C.day}요일 · ${esc(C.name)}</span><span class="nm">${esc(w.name)}</span><span class="dd">${md(applyFrom(w))}</span><span class="dt">이날부터 신청 · ${md(w.start)} 개강</span><span class="dt dp">제공기간 ${md(w.start)}~${md(w.end)}</span></div>`;
       if (!c) return `<div class="ik ${C.school}"><span class="day">${C.day}요일 · ${esc(C.name)}</span><span class="nm">다음 기수 준비 중</span></div>`;
       const d = daysBetween(today, c.start);
       const nx = list[1];
@@ -77,7 +81,7 @@
   }
   function renderWeek() {
     $("#weekTable").innerHTML = M.ORDER.map((k) => {
-      const C = M.COURSES[k]; const c = openCohorts(k)[0];
+      const C = M.COURSES[k]; const c = openCohorts(k)[0] || nearestCohort(k);
       return `<div class="wk ${C.school}"><span class="d">${C.day}</span><div><b>${esc(C.name)} · ${C.n}회</b><small>${c ? `${esc(c.name)} ${md(c.start)} 시작` : "다음 기수 준비 중"}</small></div><span class="t">20:00~23:00</span></div>`;
     }).join("");
   }
