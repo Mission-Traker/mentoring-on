@@ -35,8 +35,11 @@
     return { sessions, unit, supply, vat, amount: supply + vat, rebate: discount === "referral" ? Math.round(unit * Math.min(2, sessions) * 0.1) : 0 };
   }
   const cohortsOf = (course) => (CAT ? CAT.cohorts.filter((c) => c.course === course) : []).sort((a, b) => a.start.localeCompare(b.start));
-  const openCohorts = (course) => cohortsOf(course).filter((c) => c.open_for_apply);
-  const futureDates = (c) => c.sessions.filter((d) => d > kstToday());
+  // ·449 토스 심사: 연간권 판매 중단 · 과정마다 가장 가까운 기수 하나만 · 마지막 수업일이 오늘부터 7개월 안인 기수만(결제일~종강 7개월 이내)
+  const MAX_MONTHS = 7;
+  const capDay = () => { const d = new Date(`${(CAT && CAT.today) || kstToday()}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + MAX_MONTHS); return d.toISOString().slice(0, 10); };
+  const openCohorts = (course) => cohortsOf(course).filter((c) => c.open_for_apply).slice(0, 1).filter((c) => c.end <= capDay());
+  const futureDates = (c) => c.sessions.filter((d) => d > kstToday() && d <= capDay());
 
   // ── 탭 ──
   $$("[data-tabs]").forEach((tabs) => {
@@ -80,11 +83,9 @@
   }
   function renderPrice(school) {
     const p = price()[school];
-    const yearName = school === "vs" ? "자아·비전·멘토" : "주식·부동산";
     const cards = [
       { nm: "1회권", who: "그 회차 주제만 한 번", unit: p.single },
       { nm: "과정권", who: `한 과정 ${p.per}회`, unit: p.course },
-      { nm: "연간권", who: `${yearName} ${p.yearSessions}회`, unit: p.year, best: true },
     ];
     $("#priceCards").innerHTML = cards.map((c) => `<div class="pc ${c.best ? "best" : ""}">${c.best ? '<span class="tag">회당 가장 낮음</span>' : ""}<div class="nm">${c.nm}</div><div class="who">${esc(c.who)}</div><div class="big">회당 ${man(c.unit)}<small class="vat">부가세 별도</small></div></div>`).join("");
   }
@@ -166,7 +167,7 @@
   }
   function renderPlan() {
     const s = val("school"); const p = price()[s]; const cur = val("plan") || "course";
-    $("#planSeg").innerHTML = [["single", "1회권", `회당 ${man(p.single)}+VAT`], ["course", "과정권", `회당 ${man(p.course)}+VAT`], ["year", "연간권", `회당 ${man(p.year)}+VAT`]]
+    $("#planSeg").innerHTML = [["single", "1회권", `회당 ${man(p.single)}+VAT`], ["course", "과정권", `회당 ${man(p.course)}+VAT`]]
       .map(([v, l, sm]) => `<label><input type="radio" name="plan" value="${v}" ${v === cur ? "checked" : ""}><span>${l}<small>${sm}</small></span></label>`).join("");
   }
   const courseKeys = (school) => M.ORDER.filter((k) => M.COURSES[k].school === school);
