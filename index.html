@@ -31,6 +31,11 @@
       <a class="btn btn-lg" href="#apply" data-open-apply>수업 신청하기 →</a>
       <a class="btn btn-ghost btn-lg" href="https://mentoring-university-2.vercel.app" target="_blank" rel="noopener">웹앱 둘러보기</a>
     </div>
+    <!-- ·461 바로 결정하기 어려운 분을 위한 두 갈래: 20분 무료 상담 · 1회 먼저 들어 보기 -->
+    <div class="hero-soft">
+      <button type="button" class="soft" data-open-lead="consult"><b>💬 20분 무료 상담</b><small>어떤 과정이 맞을지 먼저 이야기해요</small></button>
+      <button type="button" class="soft" data-open-single><b>🎧 1회 먼저 들어 보기</b><small>궁금한 회차 하나만 · 1회권</small></button>
+    </div>
     <ul class="chips">
       <li>🕗 평일 20:00~23:00</li><li>💻 Zoom 온라인</li><li>👥 5명 이상 모이면 개강</li><li>📱 매 수업 웹앱 과제</li>
     </ul>
@@ -44,6 +49,7 @@
     <h2>다음 입학</h2>
     <p class="sub">다섯 반이 같은 주에 함께 시작합니다. 날짜가 지나면 다음 기수로 바뀝니다.</p>
     <div class="intake" id="intakeList"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <p class="seat-note">반마다 <b>최대 20명</b> · <b>5명</b>이 모이면 개강해요. 아직 마음을 정하지 못했다면 <button type="button" class="linkbtn" data-open-lead="notify">🔔 개강 알림 받기</button></p>
     <p class="note">※ 수업 일정은 사정에 따라 변경될 수 있습니다. 설·추석 주간은 쉬고, 하루짜리 공휴일은 그대로 수업합니다.</p>
   </div>
 </section>
@@ -291,7 +297,7 @@
     <h2>신청 절차</h2>
     <ol class="steps">
       <li><b>과정 · 기수 고르기</b><span>1회권 · 과정권</span></li>
-      <li><b>할인 혜택 선택</b><span>교회출석증명서 · 재수강·수료생 또는 추천 코드 중 한 가지</span></li>
+      <li><b>할인 혜택 선택</b><span>교회출석증명서(첫 수업 전까지 나중에 내도 돼요) · 재수강·수료생 또는 추천 코드 중 한 가지</span></li>
       <li><b>결제</b><span>카드 또는 계좌이체(실명) · 부가세 10% 포함</span></li>
       <li><b>개강 안내</b><span>웹앱 계정 연결 · Zoom 링크</span></li>
       <li><b>테스트 미션 진행</b><span>개강 전 웹앱에서 첫 미션</span></li>
@@ -300,6 +306,7 @@
       <button class="btn btn-lg" data-open-apply>지금 신청하기 →</button>
       <button class="btn btn-ghost btn-lg" id="openLookup">내 신청 조회</button>
     </div>
+    <p class="soft-line">아직 고민 중이라면 <button type="button" class="linkbtn" data-open-lead="consult">💬 20분 무료 상담 신청</button> · <button type="button" class="linkbtn" data-open-lead="notify">🔔 개강 알림 받기</button></p>
     <p class="note">모든 수업은 10분 전 입장이며, 지각 시 입장이 불가합니다. ※ 수업 일정은 사정에 따라 변경될 수 있습니다.</p>
   </div>
 </section>
@@ -347,6 +354,7 @@
         <div class="seg"><label><input type="radio" name="christian" value="1" checked><span>크리스천<small>교회출석증명서 제출</small></span></label><label><input type="radio" name="christian" value="0"><span>일반<small>50% 할인 제외</small></span></label></div>
         <div id="certBox" class="upl">
           <label class="file"><input type="file" id="certFile" accept="application/pdf,image/jpeg,image/png"><span id="certLabel">📎 교회출석증명서 올리기 (PDF · JPG · PNG, 10MB 이하)</span></label>
+          <label class="chk later"><input type="checkbox" name="cert_later" id="certLater"><span>지금은 없어요 — <b>첫 수업 전까지</b> '내 신청 조회'에서 올릴게요 (크리스천 가격 그대로)</span></label>
           <p class="msg" data-msg="cert"></p>
         </div>
       </fieldset>
@@ -383,6 +391,29 @@
       <button class="btn btn-lg btn-block" type="submit" id="submitBtn">신청하고 결제하기</button>
     </form>
     <div id="applyDone" hidden></div>
+  </div>
+</div>
+
+<!-- ·461 20분 무료 상담 · 개강 알림 받기 -->
+<div class="sheet" id="leadSheet" hidden>
+  <div class="sheet-in sm">
+    <div class="sheet-top"><b id="leadTitle">20분 무료 상담 신청</b><button class="x" data-close aria-label="닫기">✕</button></div>
+    <form id="leadForm" novalidate>
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="kind" value="consult">
+      <p class="small" id="leadLead">결제 전에 윤성화 소장과 20분 동안 이야기 나눠요. 어떤 과정부터 시작하면 좋을지, 수업이 나에게 맞는지 먼저 확인하세요. 남겨 주신 연락처로 시간을 잡아 연락드려요.</p>
+      <label class="f">이름<input name="name" autocomplete="name" maxlength="20" required></label>
+      <label class="f">연락처<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000" required></label>
+      <label class="f">관심 과정
+        <select name="course"><option value="any">아직 모르겠어요</option><option value="self">월 · 자아발견</option><option value="vision">화 · 비전발견</option><option value="mentor">수 · 멘토발견</option><option value="stock">목 · 주식</option><option value="realty">금 · 부동산</option></select>
+      </label>
+      <label class="f" id="leadPrefBox">편한 상담 시간 <small>(선택)</small><input name="pref" maxlength="60" placeholder="예) 평일 저녁 7시 이후 · 토요일 오전"></label>
+      <label class="f">이메일 <small>(선택)</small><input name="email" type="email" autocomplete="email" maxlength="80"></label>
+      <label class="chk"><input type="checkbox" name="agree_privacy"><span><a href="privacy.html" target="_blank">개인정보 수집·이용</a>에 동의합니다. (필수 · 상담·개강 안내에만 써요)</span></label>
+      <p class="msg msg-all" id="leadMsg"></p>
+      <button class="btn btn-block" type="submit" id="leadBtn">상담 신청하기</button>
+    </form>
+    <div id="leadDone" hidden></div>
   </div>
 </div>
 

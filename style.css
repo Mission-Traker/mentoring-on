@@ -160,3 +160,20 @@ h3{font-size:18px;margin:0 0 8px;color:var(--navy)}
 .mentor .bio{margin:0 0 12px;color:var(--ink2);font-size:15px}
 .closing{text-align:center}.closing h2{color:#fff}.closing .sub{margin-left:auto;margin-right:auto}
 .btn-light{background:#fff;color:var(--navy)}.btn-light:hover{background:var(--blue-t)}
+
+/* ·461 정원 · 무료 상담 · 1회 먼저 · 증명서 나중 */
+.hero-soft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-8px 0 20px;max-width:572px}
+.hero-soft .soft{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid var(--line);background:var(--blue-t);color:var(--navy);border-radius:14px;padding:11px 13px;cursor:pointer;font:inherit;min-width:0}
+.hero-soft .soft b{font-size:14.5px;font-weight:800}.hero-soft .soft small{font-size:12px;color:var(--ink3);line-height:1.35}
+.hero-soft .soft:hover{border-color:var(--navy)}
+@media (max-width:420px){.hero-soft{grid-template-columns:1fr}}
+.ik .seat{font-size:12.5px;font-weight:700;margin-top:8px;display:flex;align-items:center;gap:8px}
+.ik .seat .bar{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}.ik .seat .bar i{display:block;height:100%;background:#fff;border-radius:99px}
+.ik .seat .mk{position:relative}
+.ik.full{filter:grayscale(.55)}.ik .bd.full{background:#fff;color:var(--navy)}
+.seat-note{font-size:13.5px;color:var(--ink2);margin-top:12px}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--navy);text-decoration:underline;cursor:pointer}
+.soft-line{text-align:center;font-size:14px;color:var(--ink2);margin-top:14px}
+.chk.later{font-size:13.5px;margin-top:10px}
+.upl.later-on .file{opacity:.45;pointer-events:none}
+.certup{margin-top:10px;padding:12px;border-radius:12px;background:var(--tint)}
