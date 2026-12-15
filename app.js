@@ -52,14 +52,18 @@
   const price = () => (CAT && CAT.price) || PRICE_FALLBACK;
   const VAT = 0.1; // 모든 가격은 부가세 별도 — 결제 금액 = 공급가 + 부가세 10%
   const withVat = (n) => n + Math.round(n * VAT);
+  // ·462 얼리버드 — 과정권 · 12/31까지 신청 · 전체 수업료에서 10% 추가할인(다른 할인과 겹침) — 서버 catalog.earlybird가 기준
+  const EB = () => { const e = (CAT && CAT.earlybird) || { until: "2026-12-31", rate: 0.1, plans: ["course"] }; return { ...e, active: ((CAT && CAT.today) || kstToday()) <= e.until }; };
+  const ebOn = (plan) => { const e = EB(); return e.active && (e.plans || []).includes(plan); };
   function priceOf(school, plan, christian, discount) {
     const p = price()[school];
     const sessions = plan === "single" ? 1 : plan === "course" ? p.per : p.yearSessions;
     let unit = plan === "single" ? p.single : plan === "course" ? p.course : p.year;
     if (!christian) unit *= 2;
     if (discount === "returning") unit = Math.round(unit * 0.8);
-    const supply = unit * sessions, vat = Math.round(supply * VAT);
-    return { sessions, unit, supply, vat, amount: supply + vat, rebate: discount === "referral" ? Math.round(unit * Math.min(2, sessions) * 0.1) : 0 };
+    const full = unit * sessions, earlybird = ebOn(plan) ? Math.round(full * EB().rate) : 0;
+    const supply = full - earlybird, vat = Math.round(supply * VAT);
+    return { sessions, unit, full, earlybird, supply, vat, amount: supply + vat, rebate: discount === "referral" ? Math.round(unit * Math.min(2, sessions) * 0.1) : 0 };
   }
   const cohortsOf = (course) => (CAT ? CAT.cohorts.filter((c) => c.course === course) : []).sort((a, b) => a.start.localeCompare(b.start));
   // ·449·450 토스 심사: 연간권 판매 중단 · 과정마다 가장 가까운 기수 하나만 · 마지막 수업일이 오늘부터 6개월 안인 기수만(결제일~종강 6개월 이내 · 1년은 상·하반기 두 번 결제)
@@ -122,7 +126,8 @@
       { nm: "1회권", who: "그 회차 주제만 한 번", unit: p.single },
       { nm: "과정권", who: `한 과정 ${p.per}회`, unit: p.course },
     ];
-    $("#priceCards").innerHTML = cards.map((c) => `<div class="pc ${c.best ? "best" : ""}">${c.best ? '<span class="tag">회당 가장 낮음</span>' : ""}<div class="nm">${c.nm}</div><div class="who">${esc(c.who)}</div><div class="big">회당 ${man(c.unit)}<small class="vat">부가세 별도</small></div></div>`).join("");
+    $("#priceCards").innerHTML = cards.map((c) => `<div class="pc ${c.best ? "best" : ""}">${c.best ? '<span class="tag">회당 가장 낮음</span>' : ""}<div class="nm">${c.nm}</div><div class="who">${esc(c.who)}</div><div class="big">회당 ${man(c.unit)}<small class="vat">부가세 별도</small></div>${c.nm === "과정권" && ebOn("course") ? `<div class="eb">🐣 12/31까지 얼리버드 10% 추가할인</div>` : ""}</div>`).join("");
+    const e = EB(); document.querySelectorAll("[data-eb]").forEach((el) => { el.hidden = !e.active; });
   }
   function renderBiz() {
     const b = (CAT && CAT.biz) || {};
@@ -293,7 +298,7 @@
     const names = selectedCohorts().map((id) => (CAT && (CAT.cohorts.find((c) => c.id === id) || {}).name) || "").filter(Boolean).join(" · ");
     const ends = selectedCohorts().map((id) => (CAT && (CAT.cohorts.find((c) => c.id === id) || {}).end) || "").filter(Boolean).sort();
     const lastDay = plan === "single" ? ($("#cDate") && $("#cDate").value) || "" : ends[ends.length - 1] || "";
-    $("#sum").innerHTML = `<div class="l">${esc(names || "기수를 골라 주세요")} · ${plan === "single" ? "1회권" : plan === "course" ? "과정권" : "연간권"}</div><div class="tot">총 ${won(pr.amount)}</div><div class="per">수업료 ${won(pr.supply)} + 부가세(10%) ${won(pr.vat)}</div><div class="per">회당 ${won(pr.unit)}(부가세 별도) × ${pr.sessions}회${chr ? " · 크리스천 가격" : " · 일반 가격(증명서 없음)"}${disc === "returning" ? " · 재수강·수료생 20%" : ""}</div>${lastDay ? `<div class="per">서비스 제공기간: 결제일부터 ${md(lastDay)} 마지막 수업까지</div>` : ""}${pr.rebate ? `<div class="rb">추천서 환급 예정 ${won(pr.rebate)} (첫 달 수업 후)</div>` : ""}`;
+    $("#sum").innerHTML = `<div class="l">${esc(names || "기수를 골라 주세요")} · ${plan === "single" ? "1회권" : plan === "course" ? "과정권" : "연간권"}</div><div class="tot">총 ${won(pr.amount)}</div><div class="per">수업료 ${won(pr.supply)} + 부가세(10%) ${won(pr.vat)}</div>${pr.earlybird ? `<div class="rb">🐣 얼리버드 10% 추가할인 −${won(pr.earlybird)} (12/31까지 과정권)</div>` : ""}<div class="per">회당 ${won(pr.unit)}(부가세 별도) × ${pr.sessions}회${chr ? " · 크리스천 가격" : " · 일반 가격(증명서 없음)"}${disc === "returning" ? " · 재수강·수료생 20%" : ""}</div>${lastDay ? `<div class="per">서비스 제공기간: 결제일부터 ${md(lastDay)} 마지막 수업까지</div>` : ""}${pr.rebate ? `<div class="rb">추천서 환급 예정 ${won(pr.rebate)} (첫 달 수업 후)</div>` : ""}`;
     const tk = CAT && CAT.toss_client_key; const card = $("#cardOpt input");
     card.disabled = !tk; $("#cardNote").textContent = tk ? "토스페이먼츠" : "곧 열려요";
     if (!tk && val("pay_method") === "card") form.elements.pay_method.value = "transfer";
@@ -367,7 +372,7 @@
     form.hidden = true; const d = $("#applyDone"); d.hidden = false;
     const bank = j.bank || (CAT && CAT.bank);
     d.innerHTML = `<div class="done"><h3>신청을 받았어요 🙏</h3><p>조회 코드</p><div class="code">${esc(j.code)}</div>
-      <dl class="kv"><dt>신청</dt><dd>${esc(j.orderName || "")}</dd><dt>수업료</dt><dd>${won(j.supply)} (회당 ${won(j.unit)} × ${j.sessions}회)</dd><dt>부가세(10%)</dt><dd>${won(j.vat)}</dd><dt>결제 금액</dt><dd>${won(j.amount)}</dd>${j.rebate ? `<dt>추천서 환급</dt><dd>${won(j.rebate)} (첫 달 수업 후)</dd>` : ""}</dl>
+      <dl class="kv"><dt>신청</dt><dd>${esc(j.orderName || "")}</dd><dt>수업료</dt><dd>${won(j.supply)} (회당 ${won(j.unit)} × ${j.sessions}회${j.earlybird ? ` − 얼리버드 ${won(j.earlybird)}` : ""})</dd><dt>부가세(10%)</dt><dd>${won(j.vat)}</dd><dt>결제 금액</dt><dd>${won(j.amount)}</dd>${j.rebate ? `<dt>추천서 환급</dt><dd>${won(j.rebate)} (첫 달 수업 후)</dd>` : ""}</dl>
       ${bank ? `<div class="bank"><p class="small">아래 계좌로 <b>${esc(body.depositor || body.name)}</b> 이름으로 입금해 주세요.</p><b>${esc(bank)}</b></div>` : `<div class="bank">입금 계좌는 곧 연락드릴게요.</div>`}
       ${body.cert_later ? `<p class="small">📎 교회출석증명서는 <b>첫 수업 전까지</b> '내 신청 조회'(조회 코드 + 연락처 뒷 4자리)에서 올려 주세요.</p>` : ""}
       <p class="small">입금이 확인되면 <b>Zoom 면접(20분)</b> 시간을 직접 고를 수 있어요. 면접 뒤 함께하기 어렵다고 판단되면 결제 금액을 전액 환불해 드려요. 조회 코드와 연락처 뒷 4자리로 언제든 신청 상태를 볼 수 있어요.</p>
@@ -425,7 +430,7 @@
     const out = $("#lookupOut");
     if (!j.ok) { out.innerHTML = `<p class="msg">⚠️ ${esc(j.reason)}</p>`; return; }
     const a = j.app; const names = (a.cohort_ids || []).map((id) => (CAT && (CAT.cohorts.find((c) => c.id === id) || {}).name) || id).join(" · ");
-    out.innerHTML = `<dl class="kv"><dt>이름</dt><dd>${esc(a.name)}</dd><dt>신청</dt><dd>${esc(names)} ${a.plan === "single" ? `1회권 (${md(a.single_date)})` : a.plan === "course" ? "과정권" : "연간권"}</dd><dt>금액</dt><dd>${won(a.amount)} (수업료 ${won(a.supply_amount || a.amount)} + 부가세 ${won(a.vat_amount || 0)})</dd><dt>결제</dt><dd>${PAY[a.pay_status] || a.pay_status}${a.pay_method === "card" ? " · 카드" : " · 계좌이체"}</dd><dt>증명서</dt><dd>${a.cert_later ? `아직 안 냄 — ${a.cert_due ? `${md(a.cert_due)} 첫 수업 전까지` : "첫 수업 전까지"} 올려 주세요` : a.christian ? (CERT[a.cert_status] || a.cert_status) : CERT.none}</dd>${a.rebate_amount ? `<dt>추천서 환급</dt><dd>${won(a.rebate_amount)}</dd>` : ""}${a.pay_status === "paid" && j.interview ? `<dt>면접</dt><dd>${IV[j.interview.status] || j.interview.status}</dd>` : ""}</dl>${a.pay_status === "pending" && j.bank ? `<div class="bank"><p class="small">입금 계좌</p><b>${esc(j.bank)}</b></div><p class="small">입금이 확인되면 Zoom 면접(20분) 시간을 고를 수 있어요.</p>` : ""}${a.christian && a.status !== "canceled" && (a.cert_later || a.cert_status === "rejected") ? `<div class="certup" id="certUp"><p class="small"><b>📎 교회출석증명서 올리기</b> (PDF · JPG · PNG, 10MB 이하)</p><label class="file"><input type="file" id="certFile2" accept="application/pdf,image/jpeg,image/png"><span id="certLabel2">파일 고르기</span></label></div>` : ""}${a.pay_status === "paid" && a.status !== "canceled" ? `<a class="btn btn-block" href="${M.APP}/apply?code=${encodeURIComponent(a.code)}" target="_blank" rel="noopener">${j.interview && j.interview.status === "booked" ? "면접 시간 · Zoom 링크 보기 →" : "면접 시간 고르기 →"}</a>` : ""}`;
+    out.innerHTML = `<dl class="kv"><dt>이름</dt><dd>${esc(a.name)}</dd><dt>신청</dt><dd>${esc(names)} ${a.plan === "single" ? `1회권 (${md(a.single_date)})` : a.plan === "course" ? "과정권" : "연간권"}</dd><dt>금액</dt><dd>${won(a.amount)} (수업료 ${won(a.supply_amount || a.amount)} + 부가세 ${won(a.vat_amount || 0)})</dd><dt>결제</dt><dd>${PAY[a.pay_status] || a.pay_status}${a.pay_method === "card" ? " · 카드" : " · 계좌이체"}</dd><dt>증명서</dt><dd>${a.cert_later ? `아직 안 냄 — ${a.cert_due ? `${md(a.cert_due)} 첫 수업 전까지` : "첫 수업 전까지"} 올려 주세요` : a.christian ? (CERT[a.cert_status] || a.cert_status) : CERT.none}</dd>${a.earlybird_amount ? `<dt>얼리버드</dt><dd>10% 추가할인 −${won(a.earlybird_amount)}</dd>` : ""}${a.rebate_amount ? `<dt>추천서 환급</dt><dd>${won(a.rebate_amount)}</dd>` : ""}${a.pay_status === "paid" && j.interview ? `<dt>면접</dt><dd>${IV[j.interview.status] || j.interview.status}</dd>` : ""}</dl>${a.pay_status === "pending" && j.bank ? `<div class="bank"><p class="small">입금 계좌</p><b>${esc(j.bank)}</b></div><p class="small">입금이 확인되면 Zoom 면접(20분) 시간을 고를 수 있어요.</p>` : ""}${a.christian && a.status !== "canceled" && (a.cert_later || a.cert_status === "rejected") ? `<div class="certup" id="certUp"><p class="small"><b>📎 교회출석증명서 올리기</b> (PDF · JPG · PNG, 10MB 이하)</p><label class="file"><input type="file" id="certFile2" accept="application/pdf,image/jpeg,image/png"><span id="certLabel2">파일 고르기</span></label></div>` : ""}${a.pay_status === "paid" && a.status !== "canceled" ? `<a class="btn btn-block" href="${M.APP}/apply?code=${encodeURIComponent(a.code)}" target="_blank" rel="noopener">${j.interview && j.interview.status === "booked" ? "면접 시간 · Zoom 링크 보기 →" : "면접 시간 고르기 →"}</a>` : ""}`;
   });
 
   // ·461 조회 화면에서 증명서 나중에 올리기

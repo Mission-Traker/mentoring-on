@@ -49,7 +49,7 @@
     <h2>다음 입학</h2>
     <p class="sub">다섯 반이 같은 주에 함께 시작합니다. 날짜가 지나면 다음 기수로 바뀝니다.</p>
     <div class="intake" id="intakeList"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
-    <p class="seat-note">반마다 <b>최대 20명</b> · <b>5명</b>이 모이면 개강해요. 아직 마음을 정하지 못했다면 <button type="button" class="linkbtn" data-open-lead="notify">🔔 개강 알림 받기</button></p>
+    <p class="seat-note">반마다 <b>최대 20명</b> · <b>5명</b>이 모이면 개강해요. 아직 마음을 정하지 못했다면 <button type="button" class="linkbtn" data-open-lead="notify">🔔 개강 알림 받기</button><span data-eb hidden><br>🐣 <b>12/31까지</b> 과정권을 신청하면 얼리버드 <b>10% 추가할인</b></span></p>
     <p class="note">※ 수업 일정은 사정에 따라 변경될 수 있습니다. 설·추석 주간은 쉬고, 하루짜리 공휴일은 그대로 수업합니다.</p>
   </div>
 </section>
@@ -226,6 +226,7 @@
       <li>모든 금액은 <b>부가세 별도</b>입니다. 결제할 때 부가세 10%가 더해집니다.</li>
       <li>위 금액은 <b>교회출석증명서</b>를 낸 크리스천 가격입니다. 교회출석증명서를 제출하지 못하면 할인혜택에서 제외됩니다.</li>
       <li>결제는 일시불만 받습니다(카드 · 계좌이체). 총액은 신청 화면에서 확인합니다.</li>
+      <li data-eb hidden>🐣 <b>얼리버드</b>: <b>12월 31일까지</b> 과정권을 신청하면 <b>전체 수업료에서 10% 추가할인</b>합니다. 재수강·수료생 20% 할인이나 추천서 환급과 함께 받을 수 있습니다(1회권은 제외).</li>
       <li>할인은 <b>한 가지만</b> 고를 수 있습니다 — 재수강·수료생 20% 할인, 또는 선배 멘티 추천서(첫 달 수업료의 10% 환급).<br><small>재수강·수료생: 멘토링연구소 비전스쿨·경제스쿨(오프라인 포함)을 수료했거나 같은 과정을 다시 듣는 분 — 신청 후 수강 기록으로 확인합니다.</small></li>
       <li><b>서비스 제공기간</b>: 결제일부터 신청한 기수의 마지막 수업일까지입니다. 8회 과정은 약 4개월, 12회 과정은 약 5개월이며, 기수별 시작일과 마지막 수업일은 위 입학 일정에 적혀 있으며, 신청은 과정마다 가장 가까운 기수 하나만 받으며, 한 번 결제한 수업은 6개월 안에 끝납니다. 1년 과정은 상반기·하반기로 나눠 두 번 결제합니다.</li>
     </ul>
@@ -360,6 +361,7 @@
       </fieldset>
       <fieldset class="q" data-q="discount">
         <legend>5. 할인 (한 가지만)</legend>
+        <p class="small" data-eb hidden>🐣 얼리버드(12/31까지 과정권 10% 추가할인)는 따로 고르지 않아도 자동으로 들어가요.</p>
         <div class="seg seg3"><label><input type="radio" name="discount" value="none" checked><span>없음</span></label><label><input type="radio" name="discount" value="returning"><span>재수강·수료생<small>20% 할인</small></span></label><label><input type="radio" name="discount" value="referral"><span>추천 코드<small>첫 달 10% 환급</small></span></label></div>
         <div id="refBox" hidden class="ref-in"><input type="text" id="refCode" placeholder="추천 코드 (예: RABC123)" maxlength="12" autocapitalize="characters"><button type="button" class="btn btn-sm" id="refCheck">확인</button></div>
         <p class="msg" data-msg="referral"></p>
